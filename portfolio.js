@@ -65,3 +65,44 @@ if (copy && navigator.clipboard) {
     }, 3000);
   });
 }
+
+function flourish(sketch) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const accent = sketch.querySelector("svg");
+  accent.getAnimations().forEach((a) => a.cancel());
+  accent.animate(
+    [
+      { translate: "0 8%", opacity: 0 },
+      { translate: "0 -7%", opacity: 1, offset: 0.35 },
+      { translate: "0 -15%", opacity: 1, offset: 0.65 },
+      { translate: "0 -24%", opacity: 0 },
+    ],
+    { duration: 960, easing: "ease-out" },
+  );
+}
+document.querySelectorAll(".hobbies .sketch").forEach((el) => {
+  el.addEventListener("pointerenter", () => flourish(el));
+});
+
+// Draw the illustrations once, when the reader turns to that part of the page.
+if ("IntersectionObserver" in window) {
+  const arrive = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add("in-view");
+        if (target.classList.contains("hobbies"))
+          target
+            .querySelectorAll(".sketch")
+            .forEach((el, i) => setTimeout(() => flourish(el), 230 + i * 185));
+        arrive.unobserve(target);
+      }
+    },
+    { threshold: 0.12 },
+  );
+  document
+    .querySelectorAll(
+      ".poster,.dashboard,.stamp,.print,.experience .s10,.hobbies,.letter,.case-top .sketch,.spot .sketch,.margin-note",
+    )
+    .forEach((el) => arrive.observe(el));
+}

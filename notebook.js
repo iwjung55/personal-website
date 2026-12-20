@@ -29,6 +29,12 @@
     const d = i < 0 ? length : i === 0 ? 0 : a.d + ((b.d - a.d) * (y - a.y)) / (b.y - a.y);
     ink.style.strokeDashoffset = reduced.matches ? 0 : length - d;
     const pt = ink.getPointAtLength(d);
+    peepGuide.move(
+      pt,
+      d,
+      knots.findLastIndex((k) => k.at <= y),
+      Math.min(...knots.map((k) => Math.abs(k.at - y))),
+    );
     nib.setAttribute("transform", "translate(" + pt.x + " " + pt.y + ")");
     nib.style.visibility = reduced.matches || d >= length - 0.1 ? "hidden" : "visible";
     for (const { el, at } of knots) el.classList.toggle("passed", at <= y || reduced.matches);
@@ -43,9 +49,10 @@
     const box = main.getBoundingClientRect(),
       w = box.width,
       h = box.height;
-    const gutter = Math.min(99, box.left);
+    const gutter = Math.min(108, box.left);
+    peepGuide.measure(gutter);
     const lane = gutter * 0.54,
-      wiggle = gutter * 0.28;
+      wiggle = Math.max(4, (gutter - 43) * 0.41);
     const picture = $(".snapshot").getBoundingClientRect(),
       end = $(".letter").getBoundingClientRect();
     const start = picture.bottom - box.top - 18;
@@ -79,7 +86,7 @@
         if (i === steps) x1 = 0;
         const mid = (y1 + y0) / 2;
         const swing = Math.cos(i * 2.15 + j) * wiggle * 0.4;
-        if (i % 5 === 2 && i !== steps && gutter > 32) {
+        if (i % 5 === 2 && i !== steps && gutter > 66) {
           path +=
             " C" +
             (x0 + tangent) +
@@ -192,19 +199,74 @@
 
   const cards = $$("[data-tags]");
   const filters = $$("[data-filter]");
-  filters.forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const pick = btn.dataset.filter;
-        filters.forEach((b) => b.setAttribute("aria-pressed", b === btn));
-        cards.forEach(
-          (c) => (c.hidden = pick !== "all" && !c.dataset.tags.split(" ").includes(pick)),
-        );
-        $("#matches").textContent = cards.filter((c) => !c.hidden).length + " projects shown";
-        schedule();
-      }),
-  );
 
+  const projects = $("#project-pages");
+  const prompts = {
+    all: "Pick a tab or try a graph.",
+    ml: "Does a higher score mean a better model?",
+    markets: "How much of the gap survives fees?",
+    data: "What changes when you group the data differently?",
+    apps: "How fast does a cup of coffee wear off?",
+  };
+  // Each project has one home. Use DOM order so keyboard users follow
+  // the same sequence as the visual notebook, including after a switch.
+  const originalNotes = new Map();
+  function openPage(pick) {
+    if (projects.dataset.page === pick) return;
+    const fromAll = projects.dataset.page === "all";
+    const all = pick === "all";
+    const list = all ? cards : cards.filter((c) => c.dataset.tags === pick);
+    if (pick === "markets") list.reverse();
+    projects.dataset.page = pick;
+    for (const button of filters)
+      button.setAttribute("aria-pressed", button.dataset.filter === pick);
+    for (const c of cards) {
+      c.hidden = !list.includes(c);
+      const note = c.querySelector(".notes");
+      if (note && fromAll) originalNotes.set(note, note.open);
+      if (note && all) note.open = originalNotes.get(note);
+      else if (note && !c.hidden && c.classList.contains("entry")) note.open = true;
+    }
+    projects.prepend(...list);
+    $("#matches").textContent = list.length + " projects";
+    $(".jot").textContent = prompts[pick];
+    if (!reduced.matches) {
+      for (const [i, card] of list.entries()) {
+        card.animate(
+          [
+            { opacity: 0.35, transform: "translateY(8px) rotate(-.5deg)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 340, delay: Math.min(i, 2) * 48, easing: "ease-out", fill: "backwards" },
+        );
+      }
+      $(".jot").animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], {
+        duration: 460,
+      });
+    }
+    schedule();
+  }
+  filters.forEach((btn, i) => {
+    btn.setAttribute("aria-controls", projects.id);
+    btn.onclick = () => openPage(btn.dataset.filter);
+    btn.onkeydown = (e) => {
+      const n = filters.length;
+      const target = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[
+        e.key
+      ];
+      if (target === undefined) return;
+      e.preventDefault();
+      filters[target].focus({ preventScroll: true });
+      filters[target].click();
+    };
+  });
+  $(".hundred").innerHTML = "<i></i>".repeat(100);
+  $(".seeds").innerHTML = "<i></i>".repeat(7);
+  $("#null-mode").onchange = (e) => {
+    const pooled = e.target.selectedIndex === 1;
+    $(".seeds").classList.toggle("pooled", pooled);
+    $("#survived").value = pooled ? "0" : "7";
+  };
   function bind(id, fn) {
     const slider = $(id),
       run = () => fn(+slider.value);
@@ -243,13 +305,17 @@
       ["Random forest", "64.3%", "0.63"],
       ["Gradient boosting", "67.9%", "0.67"],
     ]
-      .map((row) => "<div>" + row[0] + " <b>" + row[1 + metric.selectedIndex] + "</b></div>")
+      .map(
+        (row) =>
+          `<div>${row[0]} <b>${row[1 + metric.selectedIndex]}</b><i style="width:${metric.selectedIndex ? 100 * Number(row[2]) : parseFloat(row[1])}%"></i></div>`,
+      )
       .join("");
   };
   metric.onchange();
   $$(".quiz button").forEach(
     (b) =>
       (b.onclick = () => {
+        $(".hundred").classList.add("answered");
         $(".quiz + p").textContent =
           (b.textContent === "0%" ? "Exactly! " : "Try counting just the unsafe answers. ") +
           "It catches none of the five. A checker can get 95% accuracy with zero recall for the cases that matter.";

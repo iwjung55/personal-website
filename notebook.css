@@ -111,75 +111,12 @@
   color: var(--green);
   border-bottom-style: solid;
 }
-.peep {
-  position: absolute;
-  top: 0;
-  right: 14%;
-  transform: translateY(-83%);
-  --size: 4.25rem;
-  line-height: 0;
-  mix-blend-mode: multiply;
-  z-index: 3;
-}
-.peep .sketch {
-  transition: transform 0.25s;
-}
-.peep:hover .sketch,
-.peep:focus-visible .sketch {
-  transform: translateY(-6px) rotate(-9deg);
-}
-.steps {
-  position: absolute;
-  width: 4.5rem;
-  right: 102%;
-  bottom: 10%;
-  height: 14px;
-  background:
-    radial-gradient(ellipse at center, #986239 10%, transparent 14%) 0 0/22px 11px,
-    radial-gradient(ellipse at center, #986239 10%, transparent 14%) 10px 5px/22px 11px;
-  transform: rotate(6deg);
-}
-.chirp,
 .hand {
   font: 550 1.4rem/1 var(--hand);
   color: var(--clay);
 }
-.chirp {
-  position: absolute;
-  left: 83%;
-  top: 14%;
-  transform: rotate(10deg);
-  opacity: 0;
-}
-.peep:hover .chirp,
-.peep:focus-visible .chirp {
-  opacity: 1;
-}
 .section-head {
   margin-bottom: 1.1rem;
-}
-.filters {
-  display: flex;
-  gap: 0.25rem 1.6rem;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0 0 1.6rem;
-}
-.filters button {
-  font:
-    550 0.95rem/1.5 Jakarta,
-    sans-serif;
-  color: var(--muted);
-  position: relative;
-  padding: 0.35rem 0.1rem;
-}
-.filters span {
-  font-size: 0.8em;
-  vertical-align: top;
-}
-.filters [aria-pressed="true"],
-.filters button:hover {
-  color: var(--clay);
 }
 .filters [aria-pressed="true"]:after {
   content: "";
@@ -598,19 +535,8 @@ dialog::backdrop {
   .poster-top div span {
     font-size: 2.2rem;
   }
-  .peep {
-    right: 9%;
-  }
 }
 @media (max-width: 800px) {
-  .peep {
-    right: auto;
-    left: 4%;
-    --size: 3.7rem;
-  }
-  .steps {
-    display: none;
-  }
   .poster-top {
     --size: clamp(5rem, 21vw, 9rem);
   }
@@ -635,15 +561,6 @@ dialog::backdrop {
   }
   .trail {
     stroke-width: 1.7;
-  }
-  .filters {
-    gap: 0.25rem 1.1rem;
-  }
-  .filters button {
-    font-size: 0.875rem;
-  }
-  .filters {
-    margin-bottom: 1.3rem;
   }
   .profile {
     gap: 0.2rem;
@@ -674,15 +591,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 540px) {
-  .filters {
-    column-gap: 0.9rem;
-  }
-  .filters button {
-    font-size: 0.82rem;
-  }
-  .filters span:not(.sr-only) {
-    display: none;
-  }
   .poster {
     padding: 1rem;
   }
@@ -721,14 +629,8 @@ dialog::backdrop {
   .entry {
     padding-top: 1.45rem;
   }
-  .peep {
-    --size: 3.2rem;
-  }
   #guess button {
     font-size: 0.8rem;
-  }
-  .steps {
-    display: none;
   }
 }
 @media (max-width: 365px) {
@@ -744,12 +646,6 @@ dialog::backdrop {
   }
   .poster-top em {
     font-size: 1.06rem;
-  }
-  .filters {
-    column-gap: 0.6rem;
-  }
-  .filters button {
-    font-size: 0.77rem;
   }
   .plot-title {
     gap: 0.5rem;
@@ -836,5 +732,622 @@ dialog::backdrop {
   }
   .case-top .sketch {
     --size: 3.8rem;
+  }
+}
+/* The guide and its tiny prop drawings use a common 314-unit square. */
+.peep {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bird, 64px);
+  height: var(--bird, 64px);
+  line-height: 0;
+  z-index: 3;
+  isolation: isolate;
+  will-change: transform;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.runner,
+.runner > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.runner {
+  transform-origin: 50% 78%;
+  transform: translateY(var(--hop, 0));
+  filter: drop-shadow(0 1px 0 #fffdf8) drop-shadow(0 0 2px #fcf8ef);
+}
+.back .runner {
+  scale: -1 1;
+}
+.runner .sketch {
+  mix-blend-mode: normal;
+  clip-path: polygon(
+    16% 24%,
+    22% 20%,
+    42% 24%,
+    46% 17%,
+    57% 13%,
+    69% 12%,
+    77% 21%,
+    85% 21%,
+    80% 28%,
+    84% 34%,
+    76% 33%,
+    71% 43%,
+    72% 53%,
+    66% 61%,
+    58% 65%,
+    52% 69%,
+    37% 70%,
+    34% 65%,
+    27% 63%,
+    18% 57%,
+    19% 50%,
+    27% 49%,
+    23% 43%,
+    16% 39%,
+    16% 32%,
+    22% 31%
+  );
+}
+.runner .feet {
+  stroke: #bb531d;
+  stroke-width: 9;
+  fill: none;
+}
+.runner .props {
+  overflow: visible;
+  stroke: #2a3629;
+  stroke-width: 7;
+}
+.props g {
+  display: none;
+}
+[data-scene="glasses"] .glasses,
+[data-scene="scholar"] .scholar,
+[data-scene="flower"] .flower,
+[data-scene="parcel"] .parcel,
+[data-scene="pencil"] .pencil {
+  display: block;
+}
+.chirp {
+  position: absolute;
+  bottom: 98%;
+  left: 15%;
+  line-height: 1.1;
+  color: #703419;
+  background: #fff5ce;
+  font: 600 1.22rem/1 var(--hand);
+  white-space: nowrap;
+  padding: 0.38em 0.55em;
+  border: 1px solid #b69b6980;
+  border-radius: 40% 50% 44% 23% / 48% 42% 60% 26%;
+  transform: rotate(-5deg);
+  box-shadow: 0 2px 4px #77562715;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.talk .chirp {
+  opacity: 1;
+}
+.walker .chirp.tiny {
+  width: 28px;
+  left: calc(50% - 14px);
+  font-size: 1.1rem;
+  line-height: 1.1;
+  text-align: center;
+  padding: 3px 0;
+}
+
+.nib {
+  opacity: 0;
+}
+.margin-note {
+  display: block;
+  transform: rotate(-3deg);
+  width: fit-content;
+  margin: 0 0 0.7rem;
+}
+.contact .margin-note {
+  margin: 0.8rem auto 1rem;
+}
+#work {
+  scroll-margin-top: 1rem;
+}
+.filters {
+  display: flex;
+  gap: 0.45rem;
+  margin: 1.6rem 0 0;
+  flex-wrap: nowrap;
+  align-items: end;
+  border-bottom: 1px solid #bdbaa6;
+}
+.filters button {
+  position: relative;
+  color: var(--green);
+  font:
+    600 0.98rem/1.4 Jakarta,
+    sans-serif;
+  background: var(--tab, #ebe5c9);
+  padding: 0.68rem 1.2rem 0.55rem;
+  border: 1px solid #67562a1a;
+  border-bottom: none;
+  border-radius: 6px 12px 0 0;
+  box-shadow: inset 0 1px 0 #ffffff80;
+  transform-origin: left bottom;
+  white-space: nowrap;
+  transition:
+    padding 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.filters span {
+  margin-left: 0.3rem;
+  font: 500 0.8rem var(--mono);
+}
+[data-filter="ml"] {
+  --tab: #dfebd6;
+}
+[data-filter="markets"] {
+  --tab: #f5ddc5;
+}
+[data-filter="data"] {
+  --tab: #dbe7ef;
+}
+[data-filter="apps"] {
+  --tab: #e7dfeb;
+}
+.filters button:hover {
+  padding-bottom: 0.85rem;
+}
+.filters button[aria-pressed="true"] {
+  color: #182e25;
+  padding-top: 1rem;
+  padding-bottom: 0.8rem;
+  box-shadow:
+    0 -2px 4px #6051270c,
+    inset 0 0 0 1px #92744024;
+}
+.filters [aria-pressed="true"]:after {
+  inset: auto 12% 0.21rem;
+  transform: rotate(-2deg);
+  color: var(--clay);
+}
+.page-line {
+  display: flex;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin: 1rem 0 1.65rem;
+}
+#matches {
+  font: 500 0.85rem/1.3 var(--mono);
+  white-space: nowrap;
+  color: var(--green);
+}
+.jot {
+  font: 550 1.55rem/1.18 var(--hand);
+  color: var(--clay);
+  transform: rotate(-1.35deg);
+}
+.projects:not([data-page="all"]) .entry {
+  padding-top: 0;
+  border: 0;
+}
+.projects:not([data-page="all"]) .inside {
+  border-left: 2px solid #ba674d55;
+  background: repeating-linear-gradient(0deg, transparent 0 26px, #31645510 26px 27px), #fffdf5;
+  padding: 1.25rem;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 3px 9px #513c1810;
+}
+#bench div {
+  position: relative;
+  margin: 0.75rem 0;
+  padding-bottom: 0.7rem;
+}
+#bench div:after,
+#bench i {
+  content: "";
+  height: 0.42rem;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: #28554116;
+  width: 100%;
+}
+#bench i {
+  background: repeating-linear-gradient(-60deg, #295642 0 2px, #70a087 2px 3px);
+}
+.hundred {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 0.45rem;
+  margin-block: 1rem;
+  max-width: 23rem;
+}
+.hundred i,
+.seeds i {
+  display: block;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 1rem;
+  border-radius: 50%;
+  background: var(--green);
+}
+.hundred i:nth-last-child(-n + 5) {
+  border-radius: 1px;
+  transform: rotate(-8deg);
+  background: var(--clay);
+}
+.hundred.answered i:nth-last-child(-n + 5) {
+  outline: 1px solid var(--clay);
+  outline-offset: 2px;
+}
+.null-test > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.null-test .seeds {
+  gap: 0.5rem;
+  justify-content: start;
+  margin: 0.45rem 0 0.85rem;
+}
+#survived {
+  font: 600 1.7rem var(--hand);
+  color: var(--clay);
+}
+.seeds i {
+  background: var(--clay);
+  border: 1px solid var(--clay);
+  transition: background 0.3s;
+}
+.seeds.pooled i {
+  background: transparent;
+}
+@media (max-width: 1050px) {
+  #main:not(.study) {
+    margin-inline: 60px 4%;
+    width: auto;
+  }
+  .filters button {
+    padding-inline: 0.92rem;
+  }
+}
+@media (max-width: 800px) {
+  #main:not(.study) {
+    margin-inline: 46px 4%;
+    width: auto;
+  }
+  .hero {
+    padding-bottom: 2.75rem;
+  }
+  .filters {
+    gap: 0.3rem;
+  }
+  .filters button {
+    font-size: 0.89rem;
+    padding-inline: 0.65rem;
+  }
+  .filters span {
+    display: none;
+  }
+  .jot {
+    font-size: 1.35rem;
+  }
+  .walker .chirp {
+    font-size: 1.13rem;
+  }
+}
+@media (max-width: 570px) {
+  .filters {
+    justify-content: space-between;
+    gap: 0.18rem;
+    margin: 1.35rem 0 0;
+  }
+  .filters button {
+    font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+    flex: auto;
+    padding: 0.6rem 0.18rem;
+    border-radius: 5px 7px 0 0;
+  }
+  .filters button[aria-pressed="true"] {
+    padding-top: 0.82rem;
+  }
+  .page-line {
+    margin: 0.75rem 0 1.25rem;
+    gap: 0.6rem;
+  }
+  .jot {
+    font-size: 1.15rem;
+  }
+  #matches {
+    font-size: 0.75rem;
+  }
+  .actions {
+    gap: 0.5rem;
+  }
+  .actions .button {
+    font-size: 0.86rem;
+    padding-inline: 0.78rem;
+  }
+  .social a {
+    width: 2.25rem;
+  }
+  h1 {
+    font-size: 18.3vw;
+  }
+  .bio {
+    font-size: 1rem;
+  }
+  .settings input {
+    width: 23vw;
+  }
+  .experience .s10 {
+    --size: 5rem;
+  }
+  .hundred {
+    gap: 0.35rem;
+  }
+  .stamp {
+    gap: 0.75rem;
+  }
+  .walker .chirp {
+    font-size: 1.05rem;
+  }
+}
+@media (max-width: 375px) {
+  #main:not(.study) {
+    margin-inline: 40px 3%;
+    width: auto;
+  }
+  .filters button {
+    font-size: 0.71rem;
+    padding-inline: 0.15rem;
+  }
+  .filters {
+    gap: 0.1rem;
+  }
+  .actions .button {
+    padding-inline: 0.6rem;
+  }
+  .social a {
+    width: 2.1rem;
+  }
+  .ink-note {
+    left: 2%;
+  }
+  .experience .s10 {
+    --size: 4.2rem;
+  }
+  .settings input {
+    width: 19vw;
+  }
+  .email a {
+    font-size: 1.15rem;
+  }
+  .page-line {
+    align-items: center;
+  }
+  .poster-top div span {
+    font-size: 1.75rem;
+  }
+  .plot-title {
+    gap: 0.4rem;
+  }
+  .hobbies {
+    --size: 4rem;
+  }
+  .walker .chirp {
+    left: 22%;
+  }
+}
+
+.hobbies .sketch {
+  position: relative;
+}
+.hobbies svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  overflow: visible;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  fill: none;
+  pointer-events: none;
+}
+/* Small, single-use motions. Keep the final drawing if animation is off. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ink {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pencil {
+    from {
+      clip-path: inset(-15% 100% -15% -10%);
+    }
+    to {
+      clip-path: inset(-15% -10%);
+    }
+  }
+  @keyframes roll {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes wash {
+    from {
+      opacity: 0.06;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes spring {
+    0% {
+      scale: 0.84;
+      rotate: -8deg;
+      translate: 0 5px;
+    }
+    55% {
+      scale: 1.06;
+      rotate: 4deg;
+      translate: 0 -5px;
+    }
+    85% {
+      scale: 0.99;
+      rotate: -1deg;
+    }
+    100% {
+      scale: 1;
+      rotate: 0deg;
+      translate: 0 0;
+    }
+  }
+  @keyframes tack {
+    from {
+      rotate: 7deg;
+      translate: 0 -12px;
+    }
+    54% {
+      rotate: -3deg;
+      translate: 0 1px;
+    }
+    78% {
+      rotate: 1deg;
+    }
+    to {
+      rotate: 0deg;
+      translate: 0 0;
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0.2;
+      translate: 0 -6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes thread {
+    from {
+      scale: 0;
+    }
+    to {
+      scale: 1;
+    }
+  }
+  .greeting path,
+  .ink-note path {
+    stroke-dasharray: 1;
+    animation: ink 1.2s ease-in-out both;
+  }
+  .ink-note path {
+    animation-delay: 0.45s;
+  }
+  .greeting svg:hover {
+    animation: spring 0.55s;
+  }
+  .snapshot,
+  .print.in-view {
+    transform-origin: 50% 4%;
+    animation: tack 0.75s ease-out;
+  }
+  .filters [aria-pressed="true"]:after,
+  .margin-note.in-view {
+    animation: pencil 0.45s ease-out both;
+  }
+  .poster.in-view #logit,
+  .in-view #quotes > path,
+  .notes[open] .decay path {
+    animation: pencil 0.86s ease-in-out both;
+  }
+  .poster.in-view #pin,
+  .poster.in-view #drop,
+  .in-view #cursor {
+    animation: wash 0.32s 0.36s backwards;
+  }
+  .in-view #world path {
+    animation: wash 0.7s both;
+  }
+  .in-view #world path:nth-child(3n + 1) {
+    animation-delay: 0.14s;
+  }
+  .in-view #world path:nth-child(3n + 2) {
+    animation-delay: 0.28s;
+  }
+  .in-view .bars i,
+  .notes[open] #bench i {
+    transform-origin: left;
+    animation: roll 0.54s ease-out backwards;
+  }
+  .in-view .bars i.loss {
+    transform-origin: right;
+  }
+  .in-view .bars div:nth-child(2) i,
+  #bench div:nth-child(2) i {
+    animation-delay: 0.09s;
+  }
+  #bench div:nth-child(3) i {
+    animation-delay: 0.18s;
+  }
+  .stamp.in-view .sketch,
+  .poster.in-view .sketch,
+  .sketch.in-view,
+  .hobbies.in-view .sketch,
+  .letter.in-view .sketch,
+  .hundred.answered i:nth-last-child(-n + 5),
+  .seeds.pooled i {
+    animation: spring 0.56s ease-out backwards;
+  }
+  .hobbies.in-view .sketch:nth-child(2),
+  .seeds i:nth-child(even) {
+    animation-delay: 0.12s;
+  }
+  .hobbies.in-view .sketch:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .notes[open] > .inside,
+  .roles details[open] p,
+  dialog[open],
+  .reveal:not([hidden]) {
+    animation: unfold 0.32s ease-out;
+  }
+  .threads path {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: thread 0.34s ease-out backwards;
+  }
+  .knots .passed circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spring 0.44s ease-out;
   }
 }

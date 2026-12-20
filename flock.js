@@ -96,7 +96,18 @@
         if (right) score++;
         $(".threads").innerHTML = birds
           .slice(0, k)
-          .map((p) => '<path stroke="' + colors[p.team] + '" d="M0 0 L' + p.x + " " + p.y + '"/>')
+          .map(
+            (p, i) =>
+              '<path style="animation-delay:' +
+              i * 55 +
+              'ms" stroke="' +
+              colors[p.team] +
+              '" d="M0 0 L' +
+              p.x +
+              " " +
+              p.y +
+              '"/>',
+          )
           .join("");
         $("#points").textContent = score + " correct";
         $("#vote").textContent =

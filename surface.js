@@ -57,12 +57,41 @@
     return scale;
   }
   let scale = recalculate();
-  let angle = 0;
+  let angle = 0,
+    lift = 1,
+    spin = 0,
+    tween;
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  function transition(target, opening = false) {
+    cancelAnimationFrame(tween);
+    const from = peaks,
+      begin = performance.now();
+    const tick = (now) => {
+      const t = quiet.matches ? 1 : Math.min(1, Math.max(0, now - begin) / (opening ? 800 : 490));
+      const mix = 1 - (1 - t) ** 3;
+      lift = opening ? 0.25 + 0.75 * mix : 1;
+      spin = opening ? -12 * (1 - mix) : 0;
+      if (!opening) {
+        peaks =
+          t === 1
+            ? target
+            : target.map(([x, y, ...rest], i) => [
+                from[i][0] + (x - from[i][0]) * mix,
+                from[i][1] + (y - from[i][1]) * mix,
+                ...rest,
+              ]);
+        scale = recalculate();
+      }
+      render();
+      if (t < 1) tween = requestAnimationFrame(tick);
+    };
+    tick(begin);
+  }
   function render() {
-    const radians = ((angle + 32) * Math.PI) / 180;
+    const radians = ((angle + spin + 32) * Math.PI) / 180;
     const c = Math.cos(radians);
     const s = Math.sin(radians);
-    const point = (x, y, z) => [320 + 130 * (x * c - y * s), 295 + 45 * (x * s + y * c) - z];
+    const point = (x, y, z) => [320 + 130 * (x * c - y * s), 295 + 45 * (x * s + y * c) - z * lift];
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 640, 440);
 
@@ -197,22 +226,30 @@
   };
   width.addEventListener("input", update);
   document.querySelector("#shuffle").addEventListener("click", () => {
-    peaks = original.map(([x, y, ...rest]) => [
+    if (!quiet.matches)
+      document
+        .querySelector("#shuffle svg")
+        .animate([{ rotate: "0deg" }, { rotate: "-18deg", offset: 0.17 }, { rotate: "180deg" }], {
+          duration: 440,
+          easing: "ease-in-out",
+        });
+    const next = original.map(([x, y, ...rest]) => [
       x + (Math.random() - 0.5) * 0.65,
       y + (Math.random() - 0.5) * 0.78,
       ...rest,
     ]);
-    update();
+    transition(next);
   });
   document.querySelector("#restore").addEventListener("click", () => {
     angle = 0;
     width.value = 100;
     toggle(false);
-    peaks = original;
     update();
+    transition(original);
   });
   update();
   document.querySelector("#static-plot").hidden = true;
   document.querySelector("#hint").hidden = false;
   canvas.hidden = false;
+  transition(original, true);
 })();

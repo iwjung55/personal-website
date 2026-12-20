@@ -14,9 +14,10 @@ An interactive portfolio for statistics and machine learning work. Open [index.h
 ## Notebook interactions
 
 - The orange stroke in `notebook.js` follows scrolling and resizes to the five section boundaries. Reduced motion displays the completed path. The artwork is a single generated watercolor atlas in `assets/field-notes.webp`.
-- The chick at the first divider opens Find the flock. In `flock.js`, each round uses ten points ordered by distance from the center. The first k points decide the winning class. Escape closes the game.
-- The ten entries can be filtered by topic. Meridian uses an illustrative sigmoid, separate from the project's pregame model. Crosswind uses the December 17 research brief's training and validation means for a three-stock paper replay, subtracting a selectable flat cost per trade. The chart omits the older test period discussed in the text.
+- Peep follows the same SVG path in `peep.js`, picks up a different prop in each section, and reacts to the demos. Click or tap the chick to open Find the flock. In `flock.js`, each round uses ten points ordered by distance from the center. The first k points decide the winning class. Escape closes the game.
+- Use the project tabs or arrow keys to move between all ten projects and four topic pages. Each topic opens its own mini experiments. Returning to All restores the earlier notebook state. Meridian uses an illustrative sigmoid, separate from the project's pregame model. Crosswind uses the December 17 research brief's training and validation means for a three-stock paper replay, subtracting a selectable flat cost per trade. The chart omits the older test period discussed in the text.
 - World Cup penalty metrics come from the project notebook and include post-kick information. The openGym routing, LLM puzzle, coffee curve and kart lap run locally as demonstrations. No credentials, trading clients, private source code or user datasets are needed.
+- The mesh interpolates between Gaussian centers. Charts draw as they enter view, and the model game reveals test points after scoring. Reduced motion skips those animations, the walking cycle and the decorative flourishes.
 
 ## Data attribution
 

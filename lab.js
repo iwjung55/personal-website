@@ -97,6 +97,40 @@
         training.map((p) => p.map(Math.round).join(", ")).join(". "),
     );
   }
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  function showSample() {
+    if (quiet.matches) return;
+    const color = revealed ? "#4269af" : "#326552";
+    plot.querySelectorAll('circle[fill="' + color + '"]').forEach((dot, i) => {
+      dot.animate(
+        [
+          { opacity: 0, translate: "0 -10px" },
+          { opacity: 1, translate: "0 2px", offset: 0.7 },
+          { translate: "0 0" },
+        ],
+        { duration: 290, delay: i * 20, fill: "backwards", easing: "ease-out" },
+      );
+    });
+    const line = plot.querySelector(revealed ? "path[clip-path]" : "line");
+    line.animate(
+      [
+        { strokeDashoffset: 650, strokeDasharray: 650 },
+        { strokeDashoffset: 0, strokeDasharray: 650 },
+      ],
+      { duration: 550, delay: 110, easing: "ease-in-out", fill: "backwards" },
+    );
+  }
+  if ("IntersectionObserver" in window) {
+    const arrival = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        arrival.disconnect();
+        showSample();
+      },
+      { threshold: 0.18 },
+    );
+    arrival.observe(plot);
+  }
   function start() {
     const rising = Math.random() > 0.5;
     const low = 13 + Math.random() * 23,
@@ -126,6 +160,7 @@
     document.querySelector("#sample").hidden = false;
     document.querySelectorAll(".reveal").forEach((el) => (el.hidden = true));
     draw();
+    if (plot.getBoundingClientRect().top < innerHeight) showSample();
   }
   function move(e) {
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse());
@@ -163,6 +198,7 @@
     ends.forEach((el) => (el.disabled = true));
     document.querySelectorAll(".reveal").forEach((el) => (el.hidden = false));
     draw();
+    showSample();
   });
   document.querySelector("#sample").addEventListener("click", start);
   start();

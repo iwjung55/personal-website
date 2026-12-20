@@ -67,13 +67,16 @@ function replay(chart) {
 function mapPlans(chart) {
   const select = document.querySelector("#plan");
   const rows = document.querySelector("#rows");
-  const money = (n) => (n >= 1e9 ? "$" + (n / 1e9).toFixed(2) + "B" : "$" + (n / 1e6).toFixed(1) + "M");
+  const money = (n) =>
+    n >= 1e9 ? "$" + (n / 1e9).toFixed(2) + "B" : "$" + (n / 1e6).toFixed(1) + "M";
   const rate = (p) => p[3] / p[2];
   const gap = (p) => p[2] - p[3];
   const percent = (p) => (rate(p) * 100).toFixed(1) + "%";
   const shortName = (p) => ({ COD: "DR Congo", CAF: "Central African Rep." })[p[0]] || p[1];
   const color = (p) =>
-    ["#112f67", "#18529c", "#2876ca", "#579adf", "#88b8ee"][Math.min(4, Math.floor(rate(p) * 10) - 1)];
+    ["#112f67", "#18529c", "#2876ca", "#579adf", "#88b8ee"][
+      Math.min(4, Math.floor(rate(p) * 10) - 1)
+    ];
   const items = [...plans].sort((a, b) => a[1].localeCompare(b[1]));
   for (const p of items) select.add(new Option(p[1], p[0]));
   chart.innerHTML =
@@ -99,9 +102,16 @@ function mapPlans(chart) {
     mark();
   }
   function mark() {
-    for (const row of rows.children) row.classList.toggle("chosen", row.dataset.code === current[0]);
+    for (const row of rows.children)
+      row.classList.toggle("chosen", row.dataset.code === current[0]);
   }
   function choose(id) {
+    if (current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ring.animate(
+        [{ r: "35px", opacity: 0.15 }, { r: "9px", opacity: 1, offset: 0.75 }, { r: "11px" }],
+        { duration: 510, easing: "ease-out" },
+      );
+    }
     current = plans.find((p) => p[0] === id);
     select.value = id;
     ring.setAttribute("cx", current[6][0]);

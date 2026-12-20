@@ -30,11 +30,13 @@
     <script src="surface.js" defer></script>
     <script src="lab.js" defer></script>
     <link rel="stylesheet" href="notebook.css" />
+    <script defer src="peep.js"></script>
     <script defer src="notebook.js"></script>
     <script defer src="flock.js"></script>
     <noscript
       ><style>
         .filters,
+        .page-line,
         .peep,
         .demo,
         .lab-link,
@@ -107,6 +109,55 @@
           <circle r="2.4" />
         </g>
       </svg>
+      <div class="walker">
+        <button class="peep" aria-label="Play Find the flock with Peep" aria-haspopup="dialog">
+          <span class="runner" aria-hidden="true">
+            <svg class="feet" viewBox="0 0 314 314">
+              <g>
+                <path d="M111 198 L106 237 l33 1 m-33 -1 l22 -12" />
+                <path d="M171 196 L181 238 l33 2 m-33 -2 l24 -13" />
+              </g>
+            </svg>
+            <span class="sketch s12"></span>
+            <svg class="props" viewBox="0 0 314 314">
+              <g class="glasses">
+                <path
+                  d="M204 47 C165 47 166 110 205 111 S249 46 204 47 M173 72 L128 58 M237 74 L248 70"
+                />
+              </g>
+              <g class="scholar">
+                <path fill="#284e3e" d="M126 41 l106 -28 8 35 -101 26Z" />
+                <path fill="#406e5e" d="M74 40 L172 -18 280 0 183 54Z" />
+                <path stroke="#cd6b23" d="M172 20 L111 45 L119 88 m-10 12 l10 -18 9 12" />
+              </g>
+              <g class="flower">
+                <path
+                  stroke="#326545"
+                  d="M250 89 q25 22 17 64 m-1 -20 q-27 1 -23 -23 q22 1 23 23 M256 93 L280 52"
+                />
+                <path
+                  fill="#fff6cf"
+                  d="M278 45 C231 53 248 12 272 29 C269 -8 306 2 289 29 C325 10 331 51 296 45 C320 70 287 86 282 56 C264 90 237 57 278 45Z"
+                />
+                <circle fill="#eba51b" cx="282" cy="40" r="11" />
+              </g>
+              <g class="parcel">
+                <path fill="#e4f2ff" d="M225 95 l75 -14 12 57 -78 15Z" />
+                <path d="M225 95 L271 118 300 81 M234 153 L257 113 M312 138 L280 110" />
+                <path
+                  fill="#b64526"
+                  stroke="none"
+                  d="M269 108 C255 96 247 117 272 124 C295 105 275 98 269 108"
+                />
+              </g>
+              <g class="pencil">
+                <path fill="#ffb635" d="M202 115 L281 51 299 69 218 135 186 143Z" />
+                <path fill="#ffecc8" d="M202 115 L218 135 186 143Z" />
+                <path d="M185 144 l11 -7 m77 -77 17 16" />
+              </g></svg
+          ></span></button
+        ><span class="chirp" aria-hidden="true"></span>
+      </div>
       <section class="hero" aria-labelledby="name">
         <div class="intro">
           <div class="hello">
@@ -117,6 +168,7 @@
               Hey, I’m
               <svg viewBox="0 0 65 58" aria-hidden="true">
                 <path
+                  pathLength="1"
                   d="M12 31Q10 9 29 13C54 14 48 51 24 44C13 42 10 34 12 25M6 14L1 9M16 8L12 2M32 6L34 1M45 11L52 5M51 22L60 19M51 35L58 38M44 46L50 53M31 50L32 57M17 48L13 54M8 40L2 43M6 27L1 27M21 24L21 27M33 23L33 26M21 33Q28 41 35 32"
                 />
               </svg>
@@ -152,7 +204,7 @@
           <div class="ink-note" aria-hidden="true">
             give it a spin
             <svg viewBox="0 0 90 54">
-              <path d="M3 3C7 48 56 4 31 13C5 24 32 49 77 39M66 32L80 39L70 50" />
+              <path pathLength="1" d="M3 3C7 48 56 4 31 13C5 24 32 49 77 39M66 32L80 39L70 50" />
             </svg>
           </div>
           <img
@@ -210,29 +262,24 @@
       <section class="chapter" id="work" aria-labelledby="selected">
         <div class="section-head">
           <h2 id="selected">Things I’ve built</h2>
-          <button
-            class="peep"
-            aria-label="A little chick. Play Find the flock"
-            aria-haspopup="dialog"
-          >
-            <span class="steps" aria-hidden="true"></span
-            ><span class="sketch s12" aria-hidden="true"></span><span class="chirp">psst!</span>
-          </button>
+
           <a class="profile" href="https://github.com/iwjung55"
             ><svg aria-hidden="true"><use href="#git" /></svg>GitHub</a
           >
         </div>
 
-        <div class="filters" role="group" aria-label="Filter projects">
+        <div class="filters" role="group" aria-label="Notebook sections">
           <button data-filter="all" aria-pressed="true">All <span>10</span></button>
-          <button data-filter="ml" aria-pressed="false">Machine learning</button>
-          <button data-filter="markets" aria-pressed="false">Markets</button>
-          <button data-filter="data" aria-pressed="false">Data</button>
-          <button data-filter="apps" aria-pressed="false">Apps</button>
-          <span class="sr-only" role="status" id="matches"></span>
+          <button data-filter="ml" aria-pressed="false">Machine learning <span>3</span></button>
+          <button data-filter="markets" aria-pressed="false">Markets <span>3</span></button>
+          <button data-filter="data" aria-pressed="false">Data <span>2</span></button>
+          <button data-filter="apps" aria-pressed="false">Apps <span>2</span></button>
         </div>
-        <div class="projects">
-          <article data-tags="ml markets apps" id="meridian">
+        <div class="page-line" role="status">
+          <span id="matches">10 projects</span><span class="jot">Pick a tab or try a graph.</span>
+        </div>
+        <div id="project-pages" class="projects" data-page="all">
+          <article data-tags="markets" id="meridian">
             <div class="poster orange">
               <div class="poster-top">
                 <span class="sketch s0" aria-hidden="true"></span>
@@ -282,7 +329,7 @@
               </p>
             </details>
           </article>
-          <article data-tags="markets data apps" id="crosswind">
+          <article data-tags="markets" id="crosswind">
             <div class="poster blue">
               <div class="poster-top">
                 <span class="sketch s1" aria-hidden="true"></span>
@@ -327,7 +374,7 @@
               </p>
             </details>
           </article>
-          <article data-tags="markets data">
+          <article data-tags="markets" id="arb">
             <div class="dashboard markets">
               <div class="dash-head"><strong>ArbBot</strong><span>Simulated replay</span></div>
               <div class="legend">
@@ -371,7 +418,7 @@
               ><a class="text-link" href="https://github.com/iwjung55/arb-bot">Source code</a>
             </div>
           </article>
-          <article data-tags="data">
+          <article data-tags="data" id="funding">
             <div class="dashboard aid">
               <div class="dash-head"><strong>Funding gaps</strong><span>OCHA · 2025</span></div>
               <div class="legend mapkey">
@@ -411,7 +458,7 @@
               >
             </div>
           </article>
-          <article class="entry" data-tags="ml data">
+          <article class="entry" data-tags="ml" id="penalties">
             <div class="stamp">
               <span class="sketch s4" aria-hidden="true"></span>
               <div>
@@ -441,7 +488,7 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="ml data">
+          <article class="entry" data-tags="ml" id="safety">
             <div class="stamp">
               <span class="sketch s9" aria-hidden="true"></span>
               <div>
@@ -460,12 +507,13 @@
                   Imagine a test with 95 ordinary prompts and five unsafe ones. A checker labels
                   every answer safe. How many unsafe answers does it catch?
                 </p>
+                <div class="hundred" aria-hidden="true"></div>
                 <div class="quiz"><button>95%</button><button>5%</button><button>0%</button></div>
                 <p role="status"></p>
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="ml apps">
+          <article class="entry" data-tags="ml" id="opengym">
             <div class="stamp">
               <span class="sketch s7" aria-hidden="true"></span>
               <div>
@@ -492,7 +540,7 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="data apps">
+          <article class="entry" data-tags="data" id="pesti">
             <div class="stamp">
               <span class="sketch s6" aria-hidden="true"></span>
               <div>
@@ -507,15 +555,28 @@
             <details class="notes">
               <summary>What changed my mind?</summary>
               <div class="inside">
+                <div class="null-test">
+                  <div>
+                    <span>Groups passing the test</span
+                    ><output id="survived" for="null-mode">7</output>
+                  </div>
+                  <div class="seeds" aria-hidden="true"></div>
+                  <label
+                    >Permutation test<select id="null-mode">
+                      <option>Within groups</option>
+                      <option>Pooled across groups</option>
+                    </select></label
+                  >
+                </div>
                 <p>
-                  I also tested whether spray patterns showed escalation. Of 4,252 groups, seven
-                  passed my initial checks. Pooling the groups for a different permutation test left
-                  zero. That sensitivity made the trend too fragile to report as a finding.
+                  I tested whether spray patterns showed escalation. Of 4,252 groups, seven passed
+                  my initial checks. Pooling the groups for a different permutation test left zero.
+                  That sensitivity made the trend too fragile to report as a finding.
                 </p>
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="apps data">
+          <article class="entry" data-tags="apps" id="coffee">
             <div class="stamp">
               <span class="sketch s5" aria-hidden="true"></span>
               <div>
@@ -549,7 +610,7 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="apps">
+          <article class="entry" data-tags="apps" id="kart">
             <div class="stamp">
               <span class="sketch s8" aria-hidden="true"></span>
               <div>
@@ -630,6 +691,7 @@
       </section>
       <section class="chapter experience" id="experience" aria-labelledby="history">
         <div>
+          <span class="hand margin-note">Work &amp; research</span>
           <h2 id="history">Experience</h2>
           <span class="sketch s10" aria-hidden="true"></span>
           <a class="text-link" href="resume.pdf" download="Isaac-Jung-Resume.pdf"
@@ -714,6 +776,7 @@
           /><span>A good day for cake.</span>
         </div>
         <div>
+          <span class="hand margin-note">Off the clock</span>
           <h2 id="profile">A little about me</h2>
           <p>
             I’m from Chino Hills, California, and I study in Pittsburgh. Give me two different
@@ -730,9 +793,25 @@
             and history.
           </p>
           <div class="hobbies" aria-hidden="true">
-            <span class="sketch s15" aria-hidden="true"></span
-            ><span class="sketch s14" aria-hidden="true"></span
-            ><span class="sketch s13" aria-hidden="true"></span>
+            <span class="sketch s15" aria-hidden="true"
+              ><svg viewBox="0 0 100 100">
+                <path
+                  stroke="#268a97"
+                  d="M9 57Q-3 33 3 34T9 57 M22 42Q9 17 15 17T22 42 M78 42Q84 15 90 18T78 42 M91 57Q98 34 103 39T91 57"
+                /></svg></span
+            ><span class="sketch s14" aria-hidden="true"
+              ><svg viewBox="0 0 100 100">
+                <path
+                  stroke="#77542d"
+                  d="M16 38L15 20 32 13 34 31 M15 25L32 18 M16 38C15 47 1 43 8 38Q12 35 16 38 M34 31C33 40 19 37 26 31Q30 28 34 31 M92 49L91 31 99 37 M92 49C90 57 79 55 84 49Q88 46 92 49"
+                /></svg></span
+            ><span class="sketch s13" aria-hidden="true"
+              ><svg viewBox="0 0 100 100">
+                <path
+                  stroke="#bc6a1e"
+                  d="M10 27Q12 16 19 16Q11 16 10 6Q10 16 1 17Q9 17 10 27 M82 13Q83 4 90 4Q83 4 82 -5Q81 4 74 4Q82 5 82 13 M86 65Q87 55 95 54Q86 54 85 45Q84 54 77 55Q86 56 86 65"
+                /></svg
+            ></span>
           </div>
         </div>
       </section>
@@ -740,6 +819,7 @@
         <a class="letter" href="mailto:iwjung@andrew.cmu.edu" aria-label="Send Isaac an email"
           ><span class="sketch s11" aria-hidden="true"></span
         ></a>
+        <span class="hand margin-note">One last note</span>
         <h2 id="connect">Say hello</h2>
         <p>
           I’m looking for internships in data science, machine learning, and quantitative research.
