@@ -348,7 +348,7 @@ const peepGuide = (() => {
     arrival = setTimeout(() => {
       if (visit || !$("#leaf").hidden) return;
       for (const [key, el] of stops) {
-        if (seen.has(key)) continue;
+        if (seen.has(key) || el.closest(".bound .leaf-slot:not(.current)")) continue;
         const r = el.getBoundingClientRect();
         const y = r.top + r.height / 2;
         if (r.width && y > 130 && y < innerHeight * 0.81) {
@@ -358,6 +358,7 @@ const peepGuide = (() => {
       }
     }, 180);
   }
+  main.addEventListener("bookpagechange", land);
   addEventListener("scroll", explore, { passive: true });
   addEventListener("resize", land);
   quiet.addEventListener("change", land);

@@ -35,16 +35,20 @@ function currentSection() {
   document.documentElement.style.setProperty("--progress", String(scrollY / Math.max(1, extent)));
 
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const active = bottom
-    ? sections.at(-1)
-    : sections.findLast(
-        ([, section]) => !section.hidden && section.getBoundingClientRect().top <= 100,
-      );
+  const page = document.querySelector(".bound .leaf-slot.current > section");
+  const active = page
+    ? sections.find(([, section]) => section === page)
+    : bottom
+      ? sections.at(-1)
+      : sections.findLast(
+          ([, section]) => !section.hidden && section.getBoundingClientRect().top <= 100,
+        );
   for (const pair of sections) {
     if (pair === active) pair[0].setAttribute("aria-current", "location");
     else pair[0].removeAttribute("aria-current");
   }
 }
+document.querySelector("main").addEventListener("bookpagechange", currentSection);
 addEventListener("scroll", currentSection, { passive: true });
 addEventListener("resize", currentSection);
 new ResizeObserver(currentSection).observe(document.querySelector("main"));

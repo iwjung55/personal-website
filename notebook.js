@@ -9,7 +9,7 @@
     ink = $(".drawn"),
     nib = $(".nib");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const chapters = $$("main > .chapter");
+  const chapters = $$("main .chapter");
   let stop,
     length,
     spans,
@@ -32,7 +32,7 @@
     peepGuide.move(
       pt,
       d,
-      knots.findLastIndex((k) => k.at <= y),
+      main.dataset.page ? Number(main.dataset.page) - 1 : knots.findLastIndex((k) => k.at <= y),
       Math.min(...knots.map((k) => Math.abs(k.at - y))),
     );
     nib.setAttribute("transform", "translate(" + pt.x + " " + pt.y + ")");
@@ -52,11 +52,14 @@
     const gutter = Math.min(108, box.left);
     peepGuide.measure(gutter);
     const lane = gutter * 0.54,
+      knotX = main.classList.contains("bound") ? -lane * 0.7 : 0,
       wiggle = Math.max(4, (gutter - 43) * 0.41);
     const picture = $(".snapshot").getBoundingClientRect(),
       end = $(".letter").getBoundingClientRect();
     const start = picture.bottom - box.top - 18;
-    const ys = chapters.map((section) => section.getBoundingClientRect().top - box.top);
+    const ys = chapters.map(
+      (section) => (section.closest(".leaf-slot") || section).getBoundingClientRect().top - box.top,
+    );
     const endY = end.top - box.top + end.height * 0.53;
     trail.setAttribute("viewBox", [0, 0, w, h].join(" "));
     const startX = picture.left - box.left + 6;
@@ -83,7 +86,7 @@
       for (let i = 1; i <= steps; i++) {
         let x1 = -lane + wiggle * Math.sin(2.45 * i + j * 2) * 0.78;
         const y1 = prev + ((y - prev) * i) / steps;
-        if (i === steps) x1 = 0;
+        if (i === steps) x1 = knotX;
         const mid = (y1 + y0) / 2;
         const swing = Math.cos(i * 2.15 + j) * wiggle * 0.4;
         if (i % 5 === 2 && i !== steps && gutter > 66) {
@@ -173,7 +176,7 @@
       .map(() => '<g><path d="M0-8C13-7 10 10 -1 8S-10-9 2-8"/><circle r="3.8"/></g>')
       .join("");
     knots = $$(".knots g").map((el, i) => {
-      el.setAttribute("transform", "translate(0 " + ys[i] + ")");
+      el.setAttribute("transform", "translate(" + knotX + " " + ys[i] + ")");
       return { el, at: ys[i] + box.top + scrollY };
     });
     // A small lookup table keeps the moving pen near the same screen height
@@ -191,6 +194,7 @@
   }
   const observer = new ResizeObserver(layout);
   [main, ...chapters, $(".hero"), $("#binding")].forEach((x) => observer.observe(x));
+  main.addEventListener("bookpagechange", schedule);
   addEventListener("resize", layout);
   addEventListener("scroll", schedule, { passive: true });
   reduced.addEventListener("change", trace);
@@ -212,7 +216,6 @@
   // Projects may span topics. Use DOM order so keyboard users follow
   // the same sequence as the visual notebook, including after a switch.
   const originalNotes = new Map();
-  let finishTurn;
   function openPage(pick) {
     if (projects.dataset.page === pick) return;
     const fromAll = projects.dataset.page === "all";
@@ -235,9 +238,6 @@
     $("#matches").textContent = list.length + " projects";
     $(".jot").textContent = prompts[pick];
     if (!reduced.matches) {
-      projects.classList.add("turning");
-      clearTimeout(finishTurn);
-      finishTurn = setTimeout(() => projects.classList.remove("turning"), 330);
       for (const [i, card] of list.entries()) {
         card.animate(
           [

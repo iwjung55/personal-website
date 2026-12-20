@@ -191,74 +191,101 @@
     el.append(tab);
   }
 
-  // Only one leaf is ever in flight. It pivots at the real section seam,
-  // so ordinary scrolling, anchor jumps and touch momentum stay native.
-  const sheet = document.createElement("div");
-  sheet.className = "page-turn";
-  sheet.setAttribute("aria-hidden", "true");
-  const paper = sheet.appendChild(document.createElement("div"));
-  let flight;
-  function stopTurn() {
-    flight?.cancel();
-    sheet.remove();
+  // Each slot is a stable scroll marker. Its live section stays pinned for
+  // the last few lines of scrolling, overlapping the start of the next one.
+  const main = document.querySelector("#main");
+  const slots = pages.map(({ el }, i) => {
+    const section = i ? el : main.querySelector(".hero");
+    const slot = document.createElement("div");
+    slot.className = "leaf-slot";
+    slot.style.zIndex = pages.length - i;
+    section.before(slot);
+    slot.append(section);
+    return { slot, section };
+  });
+  let active = -1,
+    lastTop,
+    counter = -1,
+    inset,
+    flight;
+  function finish() {
+    if (!flight) return;
+    flight.anim.cancel();
+    flight.other.classList.remove("leaving");
+    flight.departing.style.removeProperty("translate");
+    flight.hinge.style.removeProperty("--axis");
+    flight.hinge.classList.remove("pivot");
+    flight = null;
   }
-  function turn({ el, name }, backwards) {
-    stopTurn();
-    if (quiet.matches || el.hidden) return;
-    const top = el.getBoundingClientRect().top;
-    if (top < 0 || top > innerHeight) return;
-    el.append(sheet);
-    paper.dataset.page = name;
-    // The label is on the front. Switch its visibility as the paper passes edge-on.
-    flight = paper.animate(
+  function turn(from, to) {
+    const back = to < from;
+    const hinge = slots[Math.min(from, to)].section;
+    const { slot: other, section: departing } = slots[from];
+    other.classList.add("leaving");
+    hinge.classList.add("pivot");
+    // Keep the page we just left in the same place even on a jump across
+    // several chapters. Only the live section moves, never its scroll marker.
+    const shift = lastTop - departing.getBoundingClientRect().top;
+    const top = back ? hinge.getBoundingClientRect().top : lastTop;
+    departing.style.translate = "0 " + shift + "px";
+    hinge.style.setProperty("--axis", (innerHeight + inset) / 2 - top + "px");
+    const depth = Math.max(1300, main.clientWidth * 2.3);
+    const anim = hinge.animate(
       [
-        { transform: "rotateX(0deg) skewY(0deg) scaleX(1)", opacity: 0, "--front": "1" },
-        { transform: "rotateX(20deg) skewY(-1deg) scaleX(.98)", opacity: 0.98, offset: 0.14 },
-        { transform: "rotateX(74deg) skewY(-3deg) scaleX(.88)", opacity: 1, offset: 0.4 },
-        { transform: "rotateX(135deg) skewY(-2deg) scaleX(.94)", opacity: 0.98, offset: 0.68 },
-        { transform: "rotateX(179deg) skewY(0deg) scaleX(1)", opacity: 0, "--front": "0" },
+        { transform: "perspective(" + depth + "px) rotateY(0deg)" },
+        { transform: "perspective(" + depth + "px) rotateY(-90deg)" },
       ],
       {
-        duration: 330,
-        easing: "cubic-bezier(.32,.04,.27,1)",
-        direction: backwards ? "reverse" : "normal",
+        duration: 300,
+        direction: back ? "reverse" : "normal",
+        easing: "cubic-bezier(.2,.42,.38,1)",
+        fill: "both",
       },
     );
-    flight.onfinish = (e) => {
-      if (e.target === flight) sheet.remove();
+    flight = { anim, other, hinge, departing };
+    anim.onfinish = () => {
+      if (flight?.anim === anim) finish();
     };
   }
-  // Use a small dead zone so touchpad jitter cannot re-trigger a fold.
-  let turned = 0,
-    lastY = scrollY;
-  function trackTurns(scrolling) {
-    const y = scrollY,
-      down = y > lastY;
-    const finish = document.documentElement.scrollHeight - innerHeight;
-    const threshold = innerHeight * 0.66;
-    const count =
-      chapters.findLastIndex(({ el }, i) => {
-        const pad = i < turned ? 22 : -12;
-        const seam = el.getBoundingClientRect().top;
-        return !el.hidden && (seam <= threshold + pad || y >= finish - (i < turned ? 32 : 2));
-      }) + 1;
-    const crossed = down ? count > turned : count < turned;
-    if (scrolling && y !== lastY && crossed) turn(chapters[down ? count - 1 : count], !down);
-    turned = count;
-    lastY = y;
-  }
-  quiet.addEventListener("change", stopTurn);
-  let page = -1;
   function update(event) {
-    trackTurns(event?.type === "scroll");
+    const bound = main.classList.contains("bound");
+    const index = bound
+      ? Math.max(
+          0,
+          slots.findLastIndex(
+            ({ slot }, i) => slot.getBoundingClientRect().top <= inset + (i === active ? 14 : 1),
+          ),
+        )
+      : -1;
+    if (index !== active) {
+      finish();
+      const from = active;
+      active = index;
+      if (from >= 0) slots[from].slot.classList.remove("current");
+      if (active >= 0) {
+        slots[active].slot.classList.add("current");
+        main.dataset.page = active;
+        if (from >= 0 && lastTop < innerHeight * 0.5 && event?.type === "scroll")
+          turn(from, active);
+      } else delete main.dataset.page;
+      main.dispatchEvent(new Event("bookpagechange"));
+    }
+    if (active >= 0) {
+      const { slot, section } = slots[active];
+      lastTop = slot.getBoundingClientRect().top + section.offsetTop;
+    }
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const i = end
-      ? pages.length
-      : pages.findLastIndex(
-          ({ el }) => !el.hidden && el.getBoundingClientRect().top <= innerHeight * 0.33,
-        ) + 1;
-    if (i === page) return;
-    page = i;
+    const i = bound
+      ? main.getBoundingClientRect().top > innerHeight * 0.33
+        ? 0
+        : active + 1
+      : end
+        ? pages.length
+        : pages.findLastIndex(
+            ({ el }) => !el.hidden && el.getBoundingClientRect().top <= innerHeight * 0.33,
+          ) + 1;
+    if (i === counter) return;
+    counter = i;
     const dest = pages[i];
     next.hidden = false;
     next.href = dest ? "#" + dest.el.id : "#top";
@@ -271,8 +298,54 @@
     next.title = dest ? "Next page · " + dest.name : "Back to cover";
     next.querySelector("svg").style.rotate = dest ? "0deg" : "180deg";
   }
+  function measure() {
+    finish();
+    inset =
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) +
+      parseFloat(getComputedStyle(chapters[0].el).scrollMarginTop);
+    main.classList.toggle("bound", !quiet.matches && innerHeight > inset + 160);
+    const view = innerHeight - inset;
+    main.style.setProperty("--view", view + "px");
+    const heights = slots.map(({ section }) => section.offsetHeight);
+    slots.forEach(({ slot }, i) => {
+      slot.style.setProperty("--pin", innerHeight - heights[i] + "px");
+      // Give short entries enough reading room for a normal scroll gesture.
+      slot.style.setProperty("--pause", Math.max(140, view * 1.65 - heights[i]) + "px");
+    });
+    update();
+  }
+  // Clicking the current tab again should return to its beginning, even
+  // when the bottom of the section is pinned.
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (
+      !link ||
+      active < 1 ||
+      link.hash !== "#" + pages[active].el.id ||
+      e.defaultPrevented ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    )
+      return;
+    e.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    slots[active].slot.scrollIntoView();
+  });
+  // Keyboard traversal can enter a section before its scroll marker crosses.
+  main.addEventListener("focusin", (e) => {
+    const slot = e.target.closest(".bound .leaf-slot:not(.current)");
+    if (!slot) return;
+    const rect = e.target.getBoundingClientRect();
+    const top = slot.getBoundingClientRect().top;
+    scrollBy({ top: Math.max(top - inset, rect.bottom - innerHeight + 24), behavior: "instant" });
+    update();
+  });
   addEventListener("scroll", update, { passive: true });
-  addEventListener("resize", update);
-  new ResizeObserver(update).observe(document.querySelector("#main"));
-  update();
+  addEventListener("resize", measure);
+  quiet.addEventListener("change", measure);
+  const observer = new ResizeObserver(measure);
+  slots.forEach(({ section }) => observer.observe(section));
+  measure();
 })();
