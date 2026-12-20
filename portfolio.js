@@ -37,7 +37,9 @@ function currentSection() {
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const active = bottom
     ? sections.at(-1)
-    : sections.findLast(([, section]) => section.getBoundingClientRect().top <= 100);
+    : sections.findLast(
+        ([, section]) => !section.hidden && section.getBoundingClientRect().top <= 100,
+      );
   for (const pair of sections) {
     if (pair === active) pair[0].setAttribute("aria-current", "location");
     else pair[0].removeAttribute("aria-current");
@@ -45,6 +47,7 @@ function currentSection() {
 }
 addEventListener("scroll", currentSection, { passive: true });
 addEventListener("resize", currentSection);
+new ResizeObserver(currentSection).observe(document.querySelector("main"));
 currentSection();
 
 const copy = document.querySelector(".email button");

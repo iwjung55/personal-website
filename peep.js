@@ -8,11 +8,12 @@ const peepGuide = (() => {
   const bubble = $(".chirp"),
     walker = $(".walker");
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
-  const pages = ["intro", "work", "lab", "experience", "about", "contact"];
+  const pages = ["intro", "work", "lab", "shots", "experience", "about", "contact"];
   const scenes = {
     intro: ["", "Let’s go!"],
     work: ["pencil", "Notes, please!"],
     lab: ["glasses", "My turn!"],
+    shots: ["visor", "Game time!"],
     experience: ["scholar", "Office hours!"],
     about: ["flower", "For you!"],
     contact: ["parcel", "I’ll deliver it!"],
@@ -53,7 +54,7 @@ const peepGuide = (() => {
       ? "?"
       : /You (did|got)|Perfect|For you/.test(text)
         ? "♡"
-        : { intro: "♪", work: "!", lab: "?!", experience: "A+", about: "♡" }[chapter];
+        : { intro: "♪", work: "!", lab: "?!", shots: "Go!", experience: "A+", about: "♡" }[chapter];
     bubble.classList.toggle("tiny", small);
     bubble.textContent = small ? doodle : text;
     walker.classList.add("talk");
@@ -140,6 +141,9 @@ const peepGuide = (() => {
   const actions = {
     dots: () => ($("#dots").ariaPressed === "true" ? "So many dots!" : "Hello, hills!"),
     shuffle: () => "New mountains!",
+    map: () => "A bird’s-eye view!",
+    hills: () => "Up we go!",
+    split: () => ($("#split").ariaPressed === "true" ? "Three hills!" : "Together again!"),
     score: () =>
       $("#result").textContent.includes("You beat")
         ? "You did it!"
@@ -158,6 +162,7 @@ const peepGuide = (() => {
       say(
         {
           ml: "Test me!",
+          ai: "Five of me?",
           markets: "Watch the fees!",
           data: "Count me in!",
           apps: "Coffee break?",
@@ -177,12 +182,14 @@ const peepGuide = (() => {
       metric: "New scorecard!",
       "null-mode": $("#null-mode").selectedIndex ? "All gone!" : "Seven!",
       ask: "On it!",
+      "slice-y": $("#peak-count").value + "!",
       hours: "Decaf for me!",
       spread: "Room to roam!",
       plan: "Found it!",
     };
     if (msg[e.target.id]) say(msg[e.target.id]);
   });
+  $("#shots").addEventListener("outcome", (e) => say(e.detail ? "Nailed it!" : "One more?", true));
   step();
   return { move, measure };
 })();

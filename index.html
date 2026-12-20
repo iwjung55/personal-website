@@ -16,30 +16,29 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link
-      rel="preload"
-      href="assets/fonts/eb-garamond.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href="styles.css" />
     <script src="portfolio.js" defer></script>
     <script src="assets/plans.js" defer></script>
     <script src="charts.js" defer></script>
+    <script src="terrain.js" defer></script>
     <script src="surface.js" defer></script>
     <script src="lab.js" defer></script>
     <link rel="stylesheet" href="notebook.css" />
     <script defer src="peep.js"></script>
     <script defer src="notebook.js"></script>
     <script defer src="flock.js"></script>
+    <link rel="stylesheet" href="book.css" />
+    <script defer src="book.js"></script>
+    <script defer src="shots.js"></script>
     <noscript
       ><style>
         .filters,
+        .council,
         .page-line,
         .peep,
         .demo,
         .lab-link,
+        .sports-back,
         #lab,
         .dashboard > :not(noscript):not(.dash-head),
         .ink-note,
@@ -52,6 +51,11 @@
   </head>
   <body id="top">
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <clipPath id="sticker" clipPathUnits="objectBoundingBox">
+        <path
+          d="M .14 .24 Q .14 .17 .24 .18 L .41 .21 C .46 .10 .66 .02 .77 .15 L .8 .18 Q .94 .16 .86 .27 Q .94 .38 .79 .37 L .75 .43 C .79 .55 .70 .61 .63 .67 L .66 .75 C .75 .77 .83 .76 .84 .82 Q .89 .93 .62 .91 L .21 .91 Q .09 .9 .14 .83 L .31 .77 .32 .68 Q .09 .62 .15 .47 L .21 .45 Q .10 .37 .14 .24Z"
+        />
+      </clipPath>
       <symbol id="mail" viewBox="0 0 24 24">
         <rect x="2" y="4.5" width="20" height="15" rx="2" />
         <path d="m3 6 9 7 9-7" />
@@ -84,9 +88,14 @@
     <header>
       <div class="wrap bar">
         <a class="mark" href="#top" aria-label="IJ. Isaac Jung, back to top">IJ<span>.</span></a>
+        <a id="next-page" href="#main" hidden
+          ><span>Open</span
+          ><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15M3 10l7 7 7-7" /></svg
+        ></a>
         <nav id="nav" aria-label="Main">
           <a href="#work">Projects</a>
           <a href="#lab" class="lab-link">Playground</a>
+          <a class="lab-link" href="#shots">Sports</a>
           <a href="#experience">Experience</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
@@ -99,7 +108,70 @@
         </button>
       </div>
     </header>
-    <main id="main" class="wrap">
+    <div id="binding" hidden>
+      <div id="leaf">
+        <section class="cover" aria-label="Notebook cover">
+          <div class="cloth">
+            <div class="terrain">
+              <canvas id="relief" width="1440" height="1440" aria-hidden="true"></canvas>
+              <svg viewBox="0 0 600 600" aria-hidden="true">
+                <path
+                  class="route"
+                  d="M-30 575 C75 575 74 445 155 449 S190 539 137 473 C68 382 184 259 273 321 S438 391 448 318 C463 235 344 332 418 342 Q510 360 498 187"
+                />
+                <g class="waypoints">
+                  <circle cx="155" cy="449" r="5" />
+                  <circle cx="273" cy="321" r="5" />
+                  <circle cx="498" cy="187" r="5" />
+                  <path
+                    d="M112 256 Q114 268 122 269 Q114 269 111 281 Q110 270 101 269 Q110 269 112 256Z M360 116 Q362 129 370 129 Q361 130 360 143 Q358 131 350 130 Q360 127 360 116Z M378 108 Q379 115 384 116 Q379 117 378 124 Q376 117 371 116 Q377 114 378 108Z M397 434 Q398 443 406 444 Q398 446 396 456 Q394 445 387 444 Q395 443 397 434Z"
+                  />
+                </g>
+                <g stroke="#ffe3a4" stroke-width="1.7" fill="#ed9157">
+                  <path d="M498 186L498 135 M498 135Q482 138 465 147L498 156Z" />
+                  <circle cx="155" cy="449" r="14" fill="#ffcb60" />
+                  <path
+                    d="M144 442Q162 442 165 458M142 446Q155 445 161 461M150 460Q148 451 155 444M160 435L156 444"
+                    stroke="#7f4124"
+                  />
+                </g>
+                <path
+                  class="point-here"
+                  d="M414 193Q422 235 364 240 Q334 241 348 222 Q359 207 357 229 Q355 257 313 271 M324 257L311 272L330 273"
+                />
+              </svg>
+              <span class="here" aria-hidden="true">you are here</span>
+              <button
+                class="hiker"
+                aria-label="Play Find the flock with Peep"
+                aria-haspopup="dialog"
+              >
+                <span class="sketch s12" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="title-block">
+              <div class="uni">Carnegie Mellon University</div>
+              <div class="byline">Isaac <em>Jung</em><span>.</span></div>
+              <p>Statistics &amp; Machine Learning</p>
+              <a class="open-book" href="#main"
+                >Open notebook
+                <svg aria-hidden="true" viewBox="0 0 30 20">
+                  <path d="M2 10Q16 8 28 10M19 2L28 10 19 18" /></svg
+              ></a>
+            </div>
+            <a href="#main" class="scroll-in"
+              ><svg class="down-cue" viewBox="0 0 26 32" aria-hidden="true">
+                <path d="M3 4L13 14L23 4 M3 15L13 25L23 15" /></svg
+              >Scroll to turn the page
+              <svg viewBox="0 0 68 44" aria-hidden="true">
+                <path d="M2 4Q11 41 35 26C53 12 22 6 31 23Q41 37 65 30L55 24M65 30L55 40" /></svg
+            ></a>
+          </div>
+        </section>
+        <div class="verso" aria-hidden="true"><div></div></div>
+      </div>
+    </div>
+    <main id="main" class="wrap" tabindex="-1">
       <svg class="trail" aria-hidden="true">
         <path class="guide" />
         <path class="drawn" />
@@ -120,6 +192,13 @@
             </svg>
             <span class="sketch s12"></span>
             <svg class="props" viewBox="0 0 314 314">
+              <g class="visor">
+                <path
+                  fill="#f8efcc"
+                  d="M138 66 Q153 -9 218 23 Q239 31 238 49 L287 66 Q288 81 223 65Z"
+                />
+                <path stroke="#b2462c" d="M150 53 Q175 38 235 47" />
+              </g>
               <g class="glasses">
                 <path
                   d="M204 47 C165 47 166 110 205 111 S249 46 204 47 M173 72 L128 58 M237 74 L248 70"
@@ -179,9 +258,7 @@
             I study <strong>statistics and machine learning at Carnegie Mellon</strong>. I like
             questions I can test. How good are sports forecasts? What do AI safety checks miss?
           </p>
-          <p class="availability">
-            CMU ’28 <span>·</span> Open to data science &amp; ML internships
-          </p>
+          <p class="availability">Open to data science &amp; ML internships</p>
           <div class="actions">
             <a class="button" href="#work">See my projects</a>
             <div class="social">
@@ -228,6 +305,10 @@
             aria-describedby="hint"
           ></canvas>
           <figcaption id="hint" hidden>
+            <div class="perspective" role="group" aria-label="Graph view">
+              <button id="hills" aria-pressed="true">3D hills</button>
+              <button id="map" aria-pressed="false">Contour map</button>
+            </div>
             <div class="plot-title">
               <strong>Gaussian mixture</strong
               ><button id="dots" aria-pressed="false" title="Sample points from the mixture">
@@ -258,6 +339,45 @@
             >
           </figcaption>
         </figure>
+        <div class="slice" hidden>
+          <span class="hand margin-note">Try a cross-section</span>
+          <h2>Inside the hills</h2>
+          <p>
+            What happens when two clusters overlap? Move the slice, then widen the spread. Can you
+            turn two peaks into one?
+          </p>
+          <div class="profile-paper">
+            <svg
+              id="profile-chart"
+              viewBox="0 0 400 126"
+              role="img"
+              aria-label="Relative density along the selected slice"
+            >
+              <path stroke="#28554144" d="M12 8v101h376 M12 59h376" stroke-dasharray="3 4" />
+              <path class="area" fill="#d9a04f42" stroke="none" />
+              <path class="sum" stroke="#af4120" stroke-width="2.6" />
+              <g class="pieces" stroke-dasharray="4 4">
+                <path stroke="#24604d" />
+                <path stroke="#3d588b" />
+                <path stroke="#955824" />
+              </g>
+            </svg>
+            <label
+              >Slice
+              <input
+                type="range"
+                id="slice-y"
+                min="-115"
+                max="115"
+                value="34"
+                aria-label="Slice position" /><output for="slice-y" id="cut-height"></output
+            ></label>
+            <div class="curve-note">
+              <button type="button" id="split" aria-pressed="false">Show individual curves</button
+              ><output id="peak-count" for="slice-y spread"></output>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="chapter" id="work" aria-labelledby="selected">
         <div class="section-head">
@@ -271,6 +391,7 @@
         <div class="filters" role="group" aria-label="Notebook sections">
           <button data-filter="all" aria-pressed="true">All <span>10</span></button>
           <button data-filter="ml" aria-pressed="false">Machine learning <span>3</span></button>
+          <button data-filter="ai" aria-pressed="false">AI systems <span>3</span></button>
           <button data-filter="markets" aria-pressed="false">Markets <span>3</span></button>
           <button data-filter="data" aria-pressed="false">Data <span>2</span></button>
           <button data-filter="apps" aria-pressed="false">Apps <span>2</span></button>
@@ -316,7 +437,7 @@
               on earlier games, then compare forecasts with pregame prices on later dates.
             </p>
             <details class="notes">
-              <summary>How I test a forecast</summary>
+              <summary>How I prevent data leakage</summary>
               <p>
                 I match ESPN results with one-minute Kalshi quotes before tipoff. The 28-day replay
                 fits a regularized logistic model in time order so a later result can’t slip into
@@ -364,7 +485,8 @@
             <details class="notes">
               <summary>What failed the backtest?</summary>
               <p>
-                The scanner watches 20 stocks and ETFs. The paper trial used MU, MSFT and AMZN. I
+                I separated the 20-symbol scanner from order submission. The paper runner checks
+                account risk before placing an order. The paper trial used MU, MSFT and AMZN. I
                 needed five trades a day, but the validation replay averaged only 1.43.
               </p>
               <p>
@@ -488,7 +610,7 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="ml" id="safety">
+          <article class="entry" data-tags="ml ai" id="safety">
             <div class="stamp">
               <span class="sketch s9" aria-hidden="true"></span>
               <div>
@@ -513,17 +635,18 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="ml" id="opengym">
+          <article class="entry" data-tags="ml ai" id="opengym">
             <div class="stamp">
               <span class="sketch s7" aria-hidden="true"></span>
               <div>
-                <p class="label">Python · Flask · Retrieval</p>
+                <p class="label">Flask · RAG · Guardrails</p>
                 <h3>openGym</h3>
               </div>
             </div>
             <p>
-              I built the chat UI and guardrails for a campus gym assistant that looks up occupancy
-              and forecasts.
+              I built the chat UI and guardrails for a campus gym assistant. After a topic check,
+              the app adds current occupancy and the hourly forecast to the model’s prompt, then
+              scans its reply.
             </p>
             <details class="notes">
               <summary>Trace a sample question</summary>
@@ -540,19 +663,73 @@
               </div>
             </details>
           </article>
-          <article class="entry" data-tags="data" id="pesti">
+          <article class="entry" data-tags="data ai" id="pesti">
             <div class="stamp">
               <span class="sketch s6" aria-hidden="true"></span>
               <div>
-                <p class="label">Python · Data validation</p>
+                <p class="label">Python · Agent orchestration</p>
                 <h3>pesti.ai</h3>
               </div>
             </div>
             <p>
-              I built an offline field log that checks records against California pesticide labels.
-              Missing evidence gets its own result.
+              I used five Claude subagents to scope an offline field log. It checks spray records
+              against California pesticide labels.
             </p>
-            <details class="notes">
+            <details class="notes" data-topic="ai">
+              <summary>How I orchestrated five subagents</summary>
+              <div class="inside">
+                I gave each subagent a different research question and kept their reports separate
+                until review. Try a role to see what it challenged.
+                <div class="council" role="group" aria-label="Explore the five research roles">
+                  <svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M12 101C34 95 26 18 79 20 M221 20C268 17 263 98 288 101" />
+                    <path d="M12 101Q42 58 79 60 M221 60Q264 59 288 101" />
+                    <path d="M12 101Q50 97 79 100 M221 100Q254 104 288 101" />
+                    <path d="M12 101Q36 140 79 140 M221 140Q266 141 288 101" />
+                    <path d="M12 101C33 110 24 183 79 180 M221 180C272 182 263 106 288 101" />
+                    <circle cx="12" cy="101" r="6" />
+                    <circle cx="288" cy="101" r="6" />
+                  </svg>
+                  <button
+                    aria-pressed="true"
+                    data-question="Which limits are actually in the feed? I parsed the files and found the waiting periods in product records. A separate table only gave me the units."
+                  >
+                    Data
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    data-question="Could we tell which treatment worked? One observation per field per season makes it hard to separate treatment effects from weather."
+                  >
+                    Skeptic
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    data-question="What’s the smallest useful tool? This review proposed a single screen for recording an application in the field."
+                  >
+                    Scope
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    data-question="Where does checking a record turn into giving advice? I kept the tool focused on comparing entries with published limits."
+                  >
+                    Compliance
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    data-question="What if the grower already keeps a paper log? This review pushed for importing existing records to avoid typing them twice."
+                  >
+                    Field UX
+                  </button>
+                </div>
+                <p class="finding" role="status"></p>
+                <p>
+                  All five used the same model, so I checked claims against the source files. The
+                  app compares records with label limits offline. A missing label returns “cannot
+                  answer.”
+                </p>
+              </div>
+            </details>
+            <details class="notes" data-topic="data">
               <summary>What changed my mind?</summary>
               <div class="inside">
                 <div class="null-test">
@@ -689,6 +866,200 @@
           </div>
         </div>
       </section>
+      <section id="shots" class="chapter sports" hidden aria-labelledby="sports-title">
+        <div class="sports-intro">
+          <span class="hand margin-note">On the course &amp; in the pool</span>
+          <h2 id="sports-title">Where would you aim?</h2>
+          <p>
+            Two of my favorite sports are golf and water polo. In both, I’m thinking about where a
+            miss might land.
+          </p>
+          <div class="sports-pick" role="group" aria-label="Sport">
+            <button data-sport="golf" aria-pressed="true">Golf</button
+            ><button data-sport="polo" aria-pressed="false">Water polo</button>
+          </div>
+          <p id="challenge"></p>
+          <p class="note">
+            I simulated 200 shots with normally distributed errors. Change your aim or tighten the
+            spread to see how the odds move.
+          </p>
+        </div>
+        <div class="sports-play" data-game="golf">
+          <div class="field">
+            <svg
+              id="pitch"
+              viewBox="0 0 600 340"
+              aria-label="Simulated shot distribution"
+              role="img"
+            >
+              <defs>
+                <pattern
+                  id="rough"
+                  width="58"
+                  height="58"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(-24)"
+                >
+                  <rect width="29" height="58" fill="#2c7121" opacity=".055" stroke="none" />
+                </pattern>
+                <pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <path d="M0 0L8 8L16 0M0 16L8 8L16 16" stroke="#f7f6e6" stroke-width="1.1" />
+                </pattern>
+                <pattern id="waves" width="99" height="47" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M-8 10q16 -9 32 0 t32 0 t32 0 t32 0 M40 34q10 -7 24 -1t25 0 M3 27q7 -5 17 0"
+                    stroke="#fff8de"
+                    opacity=".58"
+                  />
+                </pattern>
+                <pattern
+                  id="saves"
+                  width="8"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(34)"
+                >
+                  <rect width="3" height="8" fill="#8b492d" stroke="none" />
+                </pattern>
+                <radialGradient id="whiteball" cx=".3" cy=".22" r=".9">
+                  <stop stop-color="#fff" />
+                  <stop offset=".63" stop-color="#fffef3" />
+                  <stop offset="1" stop-color="#b8b7a6" />
+                </radialGradient>
+                <g id="tree" stroke="#315741" stroke-width="1.2">
+                  <ellipse rx="18" ry="16" fill="#28563e44" cx="5" cy="6" stroke="none" />
+                  <path
+                    fill="#5d8a50"
+                    d="M-14 0Q-22 -11 -7 -14Q-1 -22 7 -15Q20 -14 15 -4Q23 3 13 9Q11 19 3 15Q-8 21 -11 13Q-22 8 -14 0Z"
+                  />
+                  <path d="M-13 -7Q-7 -13 -1 -12M-2 10L0 -5M0 2L7 -3M0 5L-7 2" stroke="#c9da8e" />
+                </g>
+              </defs>
+              <g class="golf-field">
+                <rect width="600" height="340" fill="#cad6a2" stroke="none" />
+                <path
+                  d="M115 356C166 248 84 148 145 84C211 14 386 -5 480 18C591 46 582 156 488 225Q416 274 455 355"
+                  fill="#aac578"
+                  stroke="#859e5a"
+                />
+                <rect width="600" height="340" fill="url(#rough)" stroke="none" />
+                <path
+                  d="M-4 -10H143Q114 9 139 43C177 99 173 151 128 193S130 304 68 340H-6"
+                  stroke="#f4ebbf"
+                  stroke-width="9"
+                  fill="#84bbb7"
+                />
+                <path
+                  d="M-4 -10H143Q114 9 139 43C177 99 173 151 128 193S130 304 68 340H-6"
+                  stroke="#39898c"
+                  fill="url(#waves)"
+                />
+                <path
+                  d="M420 175C455 181 502 143 513 111C530 78 568 101 550 145C531 209 449 231 424 213Q398 194 420 175Z"
+                  fill="#f3d697"
+                  stroke="#c29a59"
+                />
+                <path
+                  d="M419 189Q449 204 501 163M438 201Q492 202 528 144"
+                  stroke="#bb9656"
+                  opacity=".7"
+                />
+                <ellipse
+                  cx="331"
+                  cy="107"
+                  rx="145"
+                  ry="75"
+                  fill="#ddeaab"
+                  stroke="#8aa955"
+                  stroke-width="3"
+                />
+                <ellipse cx="331" cy="107" rx="134" ry="65" stroke="#bbd090" />
+                <ellipse cx="331" cy="107" rx="123" ry="57" stroke="#c7da94" />
+                <g>
+                  <use href="#tree" x="172" y="18" />
+                  <use href="#tree" x="199" y="35" />
+                  <use href="#tree" x="576" y="57" />
+                  <use href="#tree" x="563" y="23" />
+                  <use href="#tree" x="532" y="29" />
+                  <use href="#tree" x="532" y="258" />
+                  <use href="#tree" x="573" y="267" />
+                  <use href="#tree" x="554" y="289" />
+                  <use href="#tree" x="136" y="305" />
+                  <use href="#tree" x="159" y="273" />
+                </g>
+                <ellipse cx="418" cy="107" rx="8" ry="4" fill="#283f2e" stroke="none" />
+                <path d="M418 106L417 25" stroke="#443726" stroke-width="3" />
+                <path d="M418 23Q440 14 461 35L419 51Z" fill="#d35432" stroke="#964022" />
+                <path d="M424 29L440 30" stroke="#ffe0b1" />
+                <text x="32" y="152" transform="rotate(-12 32 152)">water</text>
+              </g>
+              <g class="polo-field">
+                <rect width="600" height="340" fill="#a7d6d5" stroke="none" />
+                <path d="M0 176H600V340H0Z" fill="#74bcbf" stroke="none" />
+                <path d="M0 181H600V340H0Z" fill="url(#waves)" stroke="none" />
+                <path d="M66 178V34H534V178" fill="#377881" stroke="#397073" stroke-width="14" />
+                <path d="M70 178V38H530V178Z" fill="url(#net)" stroke="#eee6c9" stroke-width="10" />
+                <path d="M69 178V36H532V178" stroke="#fffef2" stroke-width="5" />
+                <path d="M48 184H125M465 184H552" stroke="#fffbe4" stroke-width="7" />
+                <path
+                  d="M0 178H60M540 178H600"
+                  stroke="#9e4225"
+                  stroke-width="9"
+                  stroke-dasharray="12 8"
+                />
+                <ellipse
+                  cx="300"
+                  cy="177"
+                  rx="117"
+                  ry="120"
+                  fill="#ffffe1"
+                  opacity=".65"
+                  stroke="none"
+                  clip-path="inset(0 0 50% 0)"
+                />
+                <path
+                  d="M183 177A117 120 0 0 1 417 177Z"
+                  fill="url(#saves)"
+                  fill-opacity=".45"
+                  stroke="#844324"
+                  stroke-dasharray="4 6"
+                />
+                <text x="220" y="212">keeper’s reach</text>
+              </g>
+              <g class="cloud"></g>
+              <path class="aim-line" stroke="#713519" stroke-width="2.5" stroke-dasharray="6 9" />
+              <g class="bull" stroke="#8e3419" stroke-width="3">
+                <circle r="12" fill="#fffae1b3" />
+                <path d="M-18 0H18 M0 -18V18" />
+              </g>
+              <g class="landing" opacity="0">
+                <ellipse rx="17" ry="8" stroke="#98421f" stroke-width="3" />
+              </g>
+              <g class="golf-ball">
+                <circle r="10" fill="url(#whiteball)" stroke="#415538" />
+                <path d="M3 4h.5 M5 0h.5 M-1 5h.5" stroke="#a09f8c" />
+              </g>
+              <g class="pool-ball">
+                <circle r="16" stroke="#713b18" fill="#f8be3c" />
+                <path
+                  d="M-12 -10Q10 -7 13 9M-15 -6Q4 -4 10 12M-8 13Q-9 1 -2 -5M-3 15Q-3 4 3 0 M10 -11L5 -4"
+                  stroke="#723710"
+                  stroke-width="2.5"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="prediction">
+            <strong id="shot-estimate"></strong><span id="hit-count"></span>
+          </div>
+          <label>Aim<input id="aim" type="range" min="65" max="535" value="418" /></label>
+          <label>Spread<input id="error" type="range" min="20" max="110" value="70" /></label>
+          <div class="attempt">
+            <button class="button" id="swing">Take a shot</button
+            ><span role="status" id="play-by-play">Tap the picture to aim.</span>
+          </div>
+        </div>
+      </section>
       <section class="chapter experience" id="experience" aria-labelledby="history">
         <div>
           <span class="hand margin-note">Work &amp; research</span>
@@ -702,6 +1073,8 @@
             <dd>Python, SQL, R, JavaScript</dd>
             <dt>Modeling</dt>
             <dd>scikit-learn, pandas, NumPy</dd>
+            <dt>AI systems</dt>
+            <dd>Agent orchestration, retrieval-augmented generation, LLM evaluation</dd>
             <dt>Data tools</dt>
             <dd>Databricks, Tableau, AWS, Git</dd>
           </dl>
@@ -789,9 +1162,10 @@
             before I hedged the position.
           </p>
           <p>
-            Outside of class, I play water polo and cello, arrange flowers, and read about economics
+            I love golf and water polo. I also play cello, arrange flowers, and read about economics
             and history.
           </p>
+          <a class="text-link sports-back" href="#shots">Try my golf and water polo simulator</a>
           <div class="hobbies" aria-hidden="true">
             <span class="sketch s15" aria-hidden="true"
               ><svg viewBox="0 0 100 100">

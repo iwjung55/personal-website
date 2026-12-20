@@ -1351,3 +1351,98 @@ dialog::backdrop {
     animation: spring 0.44s ease-out;
   }
 }
+
+/* Branching research questions in the pesti.ai field note. */
+[data-filter="ai"] {
+  --tab: #f2dcda;
+}
+.notes + .notes {
+  margin-top: 1rem;
+}
+.council {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 1rem 0;
+  grid-auto-rows: 2.55rem;
+  align-items: center;
+}
+.council svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: #9bac9d;
+  stroke-width: 1.5;
+  fill: none;
+}
+.council .chosen {
+  stroke: var(--clay);
+  stroke-width: 2.6;
+}
+.council circle {
+  fill: var(--green);
+  stroke: none;
+}
+.council button {
+  position: relative;
+  min-width: 51%;
+  color: var(--green);
+  background: #f4f0df;
+  border: 1px solid #829984;
+  border-radius: 50% 45% 49% 46% / 35% 53% 36% 55%;
+  font: 600 1.35rem/1.12 var(--hand);
+  padding: 0.22rem 0.65rem;
+}
+.council button:hover {
+  background: #f6e0c1;
+}
+.council button[aria-pressed="true"] {
+  color: #fffaf2;
+  background: #964222;
+  border-color: #813919;
+  transform: rotate(-2deg);
+}
+.finding {
+  color: var(--green);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .council .chosen {
+    stroke-dasharray: 160;
+    animation: ink-branch 0.46s ease-out;
+  }
+  @keyframes ink-branch {
+    from {
+      stroke-dashoffset: 160;
+    }
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .filters button {
+    padding-inline: 0.65rem;
+    font-size: 0.9rem;
+  }
+  .filters span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .filters {
+    display: grid;
+    grid-template-columns: auto 1.4fr 1fr;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+  .filters button {
+    padding: 0.65rem 0.18rem;
+    font-size: clamp(0.73rem, 3.2vw, 0.89rem);
+  }
+  .filters button[aria-pressed="true"] {
+    padding: 0.65rem 0.18rem;
+  }
+  .filters button:hover {
+    padding-bottom: 0.65rem;
+  }
+}

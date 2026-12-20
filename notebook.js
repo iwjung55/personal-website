@@ -190,7 +190,7 @@
     trace();
   }
   const observer = new ResizeObserver(layout);
-  [main, ...chapters, $(".hero")].forEach((x) => observer.observe(x));
+  [main, ...chapters, $(".hero"), $("#binding")].forEach((x) => observer.observe(x));
   addEventListener("resize", layout);
   addEventListener("scroll", schedule, { passive: true });
   reduced.addEventListener("change", trace);
@@ -203,34 +203,41 @@
   const projects = $("#project-pages");
   const prompts = {
     all: "Pick a tab or try a graph.",
+    ai: "What would you double-check?",
     ml: "Does a higher score mean a better model?",
     markets: "How much of the gap survives fees?",
     data: "What changes when you group the data differently?",
     apps: "How fast does a cup of coffee wear off?",
   };
-  // Each project has one home. Use DOM order so keyboard users follow
+  // Projects may span topics. Use DOM order so keyboard users follow
   // the same sequence as the visual notebook, including after a switch.
   const originalNotes = new Map();
+  let finishTurn;
   function openPage(pick) {
     if (projects.dataset.page === pick) return;
     const fromAll = projects.dataset.page === "all";
     const all = pick === "all";
-    const list = all ? cards : cards.filter((c) => c.dataset.tags === pick);
-    if (pick === "markets") list.reverse();
+    const list = all ? cards : cards.filter((c) => c.dataset.tags.split(" ").includes(pick));
+    if (pick === "markets" || pick === "ai") list.reverse();
     projects.dataset.page = pick;
     for (const button of filters)
       button.setAttribute("aria-pressed", button.dataset.filter === pick);
     for (const c of cards) {
       c.hidden = !list.includes(c);
-      const note = c.querySelector(".notes");
-      if (note && fromAll) originalNotes.set(note, note.open);
-      if (note && all) note.open = originalNotes.get(note);
-      else if (note && !c.hidden && c.classList.contains("entry")) note.open = true;
+      for (const note of c.querySelectorAll(".notes")) {
+        if (fromAll) originalNotes.set(note, note.open);
+        if (all) note.open = originalNotes.get(note);
+        else if (!c.hidden && c.classList.contains("entry"))
+          note.open = !note.dataset.topic || note.dataset.topic === pick;
+      }
     }
     projects.prepend(...list);
     $("#matches").textContent = list.length + " projects";
     $(".jot").textContent = prompts[pick];
     if (!reduced.matches) {
+      projects.classList.add("turning");
+      clearTimeout(finishTurn);
+      finishTurn = setTimeout(() => projects.classList.remove("turning"), 520);
       for (const [i, card] of list.entries()) {
         card.animate(
           [
@@ -321,11 +328,23 @@
           "It catches none of the five. A checker can get 95% accuracy with zero recall for the cases that matter.";
       }),
   );
+  const roles = $$(".council button");
+  const paths = $$(".council path");
+  function selectRole(role) {
+    roles.forEach((button, i) => {
+      const active = role === button;
+      button.setAttribute("aria-pressed", active);
+      paths[i].classList.toggle("chosen", active);
+    });
+    $(".finding").textContent = role.dataset.question;
+  }
+  roles.forEach((button) => (button.onclick = () => selectRole(button)));
+  selectRole(roles[0]);
   const ask = $("#ask");
   ask.onchange = () =>
     ($("#route").textContent = [
-      "Check the question, look up the latest occupancy reading, then check the answer before showing it.",
-      "Look up the forecast for that hour and label it as an estimate.",
+      "Topic check → Add live readings and forecasts to the prompt → Answer with current occupancy → Scan the reply.",
+      "Topic check → Add live readings and forecasts to the prompt → Use the 5 pm estimate → Scan the reply.",
       "The topic check redirects this back to gym questions before retrieval.",
     ][ask.selectedIndex]);
   ask.onchange();
