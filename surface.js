@@ -3,23 +3,34 @@
   const canvas = document.querySelector("#surface");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const peaks = [
+  const original = [
     [-0.85, 0.34, 132, 0.44, 0.38],
     [0.05, -0.35, 240, 0.42, 0.46],
     [0.8, 0.36, 94, 0.38, 0.34],
   ];
+  let peaks = original;
+  let spread = 1;
   function height(x, y) {
     let z = 0;
     for (const [cx, cy, amplitude, sx, sy] of peaks) {
-      z += amplitude * Math.exp(-0.5 * (((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+      z +=
+        amplitude * Math.exp(-0.5 * (((x - cx) / (sx * spread)) ** 2 + ((y - cy) / (sy * spread)) ** 2));
     }
     return z;
   }
 
   const size = 100;
-  const mesh = Array.from({ length: size + 1 }, (_, j) =>
-    Array.from({ length: size + 1 }, (_, i) => height((i - 50) / 30, (j - 50) / 30)),
-  );
+  let mesh;
+  function recalculate() {
+    mesh = Array.from({ length: size + 1 }, (_, j) =>
+      Array.from({ length: size + 1 }, (_, i) => height((i - 50) / 30, (j - 50) / 30)),
+    );
+    // Normalize to the same peak height to keep the mixture in view.
+    const scale = 243 / Math.max(...mesh.flat());
+    mesh = mesh.map((row) => row.map((z) => z * scale));
+    return scale;
+  }
+  let scale = recalculate();
   let angle = 0;
   function render() {
     const radians = ((angle + 32) * Math.PI) / 180;
@@ -78,7 +89,7 @@
     }
 
     for (const [x, y] of peaks) {
-      const [px, py] = point(x, y, height(x, y));
+      const [px, py] = point(x, y, height(x, y) * scale);
       ctx.strokeStyle = "#164e39";
       ctx.setLineDash([3, 4]);
       ctx.beginPath();
@@ -138,7 +149,30 @@
       rotate(keys[e.key]);
     }
   });
-  render();
+  const width = document.querySelector("#spread");
+  const update = () => {
+    spread = width.value / 100;
+    document.querySelector("#width").textContent = spread.toFixed(2) + "×";
+    width.setAttribute("aria-valuetext", spread.toFixed(2) + " times the initial spread");
+    scale = recalculate();
+    render();
+  };
+  width.addEventListener("input", update);
+  document.querySelector("#shuffle").addEventListener("click", () => {
+    peaks = original.map(([x, y, ...rest]) => [
+      x + (Math.random() - 0.5) * 0.65,
+      y + (Math.random() - 0.5) * 0.78,
+      ...rest,
+    ]);
+    update();
+  });
+  document.querySelector("#restore").addEventListener("click", () => {
+    angle = 0;
+    width.value = 100;
+    peaks = original;
+    update();
+  });
+  update();
   document.querySelector("#static-plot").hidden = true;
   document.querySelector("#hint").hidden = false;
   canvas.hidden = false;

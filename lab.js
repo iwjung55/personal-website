@@ -1,0 +1,118 @@
+// A round uses a training sample and a separate, unseen test sample.
+(() => {
+  const plot = document.querySelector("#scatter");
+  const ends = [document.querySelector("#left"), document.querySelector("#right")];
+  const score = document.querySelector("#score");
+  const result = document.querySelector("#result");
+  let training, test, model, revealed, drag;
+  const predict = ([left, right], x) => left + ((right - left) * x) / 100;
+  const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+  function fit(points) {
+    const mx = mean(points.map(([x]) => x));
+    const my = mean(points.map(([, y]) => y));
+    const m =
+      mean(points.map(([x, y]) => (x - mx) * (y - my))) / mean(points.map(([x]) => (x - mx) ** 2));
+    return [my - m * mx, my + m * (100 - mx)];
+  }
+  const rmse = (line) => Math.sqrt(mean(test.map(([x, y]) => (y - predict(line, x)) ** 2)));
+  const plotX = (x) => 40 + x * 5.6;
+  const plotY = (y) => 330 - y * 3;
+  const inputLine = () => ends.map((el) => Number(el.value));
+  const segment = ([a, b], color) =>
+    `<line x1="40" x2="600" y1="${plotY(a)}" y2="${plotY(b)}" stroke="${color}" stroke-width="3.5"/>`;
+  const points = (data, color) =>
+    data.map(([x, y]) => `<circle cx="${plotX(x)}" cy="${plotY(y)}" r="6" fill="${color}"/>`).join("");
+  function draw() {
+    const line = inputLine();
+    const [a, b] = line;
+    const formula = "y = " + ((b - a) / 100).toFixed(2) + "x + " + a;
+    document.querySelector("#formula").value = formula;
+    let grid = "";
+    for (let i = 0; i <= 100; i += 20) {
+      grid += `<path stroke="#7a866e44" d="M40 ${plotY(i)}h560 M${plotX(i)} 30v300"/>
+       <text x="31" y="${plotY(i) + 6}" text-anchor="end">${i}</text>
+       <text x="${plotX(i)}" y="353" text-anchor="middle">${i}</text>`;
+    }
+    plot.innerHTML =
+      grid +
+      points(training, "#326552") +
+      segment(line, "#bc451f") +
+      (revealed
+        ? points(test, "#4269af") + segment(model, "#2d2721")
+        : line
+            .map(
+              (y, i) =>
+                `<circle cx="${plotX(i * 100)}" cy="${plotY(y)}" r="11" fill="#fdfaf0" stroke="#bc451f" stroke-width="5"/>`,
+            )
+            .join(""));
+    plot.setAttribute(
+      "aria-label",
+      "Scatterplot. Your line is " +
+        formula +
+        ". Training points, in x and y pairs. " +
+        training.map((p) => p.map(Math.round).join(", ")).join(". "),
+    );
+  }
+  function start() {
+    const rising = Math.random() > 0.5;
+    const low = 13 + Math.random() * 23,
+      high = 66 + Math.random() * 21;
+    const trend = rising ? [low, high] : [high, low];
+    const sample = (n) =>
+      Array.from({ length: n }, (_, i) => {
+        const x = ((i + Math.random()) * 100) / n;
+        const y = predict(trend, x) + (Math.random() + Math.random() - 1) * 24;
+        return [x, Math.min(99, Math.max(1, y))];
+      });
+    training = sample(16);
+    test = sample(12);
+    model = fit(training);
+    drag = null;
+    revealed = false;
+    result.textContent = "";
+    ends.forEach((el, i) => {
+      el.disabled = false;
+      el.value = i ? 60 : 40;
+    });
+    score.textContent = "Test my line";
+    document.querySelector("#sample").hidden = false;
+    document.querySelectorAll(".reveal").forEach((el) => (el.hidden = true));
+    draw();
+  }
+  function move(e) {
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+    if (drag === null) drag = pt.x < 320 ? 0 : 1;
+    ends[drag].value = (330 - pt.y) / 3;
+    draw();
+  }
+  plot.addEventListener("pointerdown", (e) => {
+    if (revealed || !e.isPrimary) return;
+    plot.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  plot.addEventListener("pointermove", (e) => {
+    if (plot.hasPointerCapture(e.pointerId) && !revealed) move(e);
+  });
+  plot.addEventListener("lostpointercapture", () => (drag = null));
+  ends.forEach((el) => el.addEventListener("input", draw));
+  score.addEventListener("click", () => {
+    if (revealed) return start();
+    revealed = true;
+    const yours = rmse(inputLine()).toFixed(2),
+      computer = rmse(model).toFixed(2);
+    const verdict =
+      yours === computer
+        ? "A tie!"
+        : Number(yours) < Number(computer)
+          ? "You beat the model!"
+          : "The model was closer.";
+    result.innerHTML = `<strong>${verdict}</strong> Your RMSE was ${yours}. The model scored ${computer} on the same 12 hidden points.`;
+    score.textContent = "Play again";
+    document.querySelector("#sample").hidden = true;
+    ends.forEach((el) => (el.disabled = true));
+    document.querySelectorAll(".reveal").forEach((el) => (el.hidden = false));
+    draw();
+  });
+  document.querySelector("#sample").addEventListener("click", start);
+  start();
+})();

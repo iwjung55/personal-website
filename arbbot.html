@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArbBot — Isaac Jung</title>
+    <meta name="description" content="How I compared two prediction markets every five seconds." />
+    <meta name="theme-color" content="#fcf8ef" />
+    <meta property="og:title" content="ArbBot — Isaac Jung" />
+    <meta
+      property="og:description"
+      content="How I compared two prediction markets every five seconds."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="portfolio.js" defer></script>
+
+    <script src="charts.js" defer></script>
+    <noscript
+      ><style>
+        .lab-link,
+        #lab,
+        .dashboard > :not(noscript):not(.dash-head),
+        .ink-note,
+        #ranking,
+        .case-top a[href="#ranking"] {
+          display: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body id="top">
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="page" viewBox="0 0 24 24">
+        <path d="M13 2H5v20h14V8zm0 0v6h6M8.5 12h7m-7 4h5" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="mark" href="index.html#top" aria-label="IJ. Isaac Jung, back to top"
+          >IJ<span>.</span></a
+        >
+        <nav id="nav" aria-label="Main">
+          <a href="index.html#work">Projects</a>
+          <a href="index.html#lab" class="lab-link">Playground</a>
+          <a href="index.html#experience">Experience</a>
+          <a href="index.html#about">About</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <a href="resume.pdf" class="button outline"
+          ><svg aria-hidden="true"><use href="#page" /></svg>Résumé</a
+        >
+        <button id="menu" aria-expanded="false" aria-label="Menu" aria-controls="nav" hidden>
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap study">
+      <section class="case-top">
+        <div>
+          <p class="label">Prediction markets · Python</p>
+          <h1>ArbBot</h1>
+          <p class="bio">
+            How much of a price gap survives fees? Move the slider through ten minutes of simulated
+            quotes to see when the two markets disagree.
+          </p>
+          <div class="links">
+            <a class="button" href="https://github.com/iwjung55/arb-bot">View on GitHub</a
+            ><a
+              class="text-link"
+              href="https://github.com/iwjung55/arb-bot/blob/1a0a60b72cbca13bc817b20998419f29151042a2/arb_bot/server.py#L260-L290"
+              >Pricing logic</a
+            >
+          </div>
+        </div>
+        <div class="dashboard markets">
+          <div class="dash-head"><strong>ArbBot</strong><span>Simulated replay</span></div>
+          <div class="legend">
+            <span>Polymarket <b id="poly"></b></span><span>Kalshi <b id="kalshi"></b></span>
+          </div>
+          <svg
+            class="chart"
+            id="quotes"
+            viewBox="0 0 720 222"
+            aria-hidden="true"
+            preserveAspectRatio="none"
+          ></svg>
+          <label class="scrub"
+            >Replay
+            <input
+              id="scan"
+              type="range"
+              min="0"
+              max="120"
+              value="92"
+              aria-label="Replay time in five-second intervals" /><output for="scan" id="clock"></output
+          ></label>
+          <div class="outcomes">
+            <span>Pair cost <b id="cost"></b></span><span>Net gap <b id="edge"></b></span>
+          </div>
+          <noscript>Enable JavaScript to replay simulated quotes.</noscript>
+        </div>
+      </section>
+      <section class="chapter method">
+        <div>
+          <h2>Inside the scanner</h2>
+          <p id="arithmetic" aria-live="polite"></p>
+        </div>
+        <div>
+          <h3>Match the contracts</h3>
+          <p>
+            I wrote a Python pipeline that pulls quotes through both exchanges’ APIs. A similar title is
+            only a candidate match. If the cutoff dates or settlement rules differ, two contracts can
+            have different outcomes.
+          </p>
+          <h3>Price both sides</h3>
+          <p>
+            The chart shows simulated YES asks. The replay assumes a one-cent bid–ask spread on each
+            venue and derives the NO ask from the YES bid. It compares both combinations of YES on one
+            venue and NO on the other, including the project’s modeled Kalshi fee and a half-cent
+            slippage buffer per pair.
+          </p>
+          <h3>Check the gap</h3>
+          <p>
+            Net gap is 100¢ minus the cheaper pair cost. A positive value depends on identical settlement
+            and both orders filling at the displayed prices. The replay uses synthetic quotes to explain
+            the calculation. It doesn’t show historical returns or place orders.
+          </p>
+        </div>
+      </section>
+      <div class="endlinks">
+        <a class="text-link" href="index.html#work">All projects</a
+        ><a class="text-link" href="funding.html">Humanitarian funding gaps</a>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>© 2026 Isaac Jung</span>
+      <a href="https://github.com/iwjung55">GitHub</a>
+      <a href="https://www.linkedin.com/in/isaacwjung">LinkedIn</a>
+      <a href="#top">Back to top</a>
+    </footer>
+  </body>
+</html>

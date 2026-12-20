@@ -26,8 +26,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-const sections = [...nav.querySelectorAll("a")].map((link) => [link, document.querySelector(link.hash)]);
+const sections = [...nav.querySelectorAll('a[href^="#"]')].map((link) => [
+  link,
+  document.querySelector(link.hash),
+]);
 function currentSection() {
+  const extent = document.documentElement.scrollHeight - innerHeight;
+  document.documentElement.style.setProperty("--progress", String(scrollY / Math.max(1, extent)));
+
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const active = bottom
     ? sections.at(-1)
@@ -41,53 +47,9 @@ addEventListener("scroll", currentSection, { passive: true });
 addEventListener("resize", currentSection);
 currentSection();
 
-const projects = document.querySelector(".projects");
-const switcher = document.querySelector(".switcher");
-const views = switcher.querySelectorAll("button");
-switcher.hidden = false;
-views.forEach((button, index) =>
-  button.addEventListener("click", () => {
-    projects.classList.toggle("list", index === 1);
-    views.forEach((view) => view.setAttribute("aria-pressed", view === button));
-  }),
-);
-
-// Native disclosures remain usable if JavaScript or dialog support is unavailable.
-const dialog = document.querySelector("dialog");
-const content = dialog.querySelector(".case");
-if (dialog.showModal) {
-  for (const article of projects.querySelectorAll("article")) {
-    const heading = article.querySelector("h3");
-    const details = article.querySelector("details");
-    const title = heading.cloneNode(true);
-    title.id = "project-title";
-    const button = document.createElement("button");
-    button.className = "project-link";
-    button.setAttribute("aria-haspopup", "dialog");
-    button.textContent = title.textContent;
-    button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#plus"/></svg>');
-    button.addEventListener("click", () => {
-      content.replaceChildren(
-        article.querySelector("img").cloneNode(),
-        article.querySelector(".label").cloneNode(true),
-        title,
-        ...Array.from(details.querySelectorAll("p,a"), (node) => node.cloneNode(true)),
-      );
-      dialog.showModal();
-      dialog.scrollTop = 0;
-    });
-    heading.replaceChildren(button);
-    details.hidden = true;
-  }
-  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-}
-
 const copy = document.querySelector(".email button");
 const feedback = document.querySelector(".email [role=status]");
-if (navigator.clipboard) {
+if (copy && navigator.clipboard) {
   copy.hidden = false;
   let reset;
   copy.addEventListener("click", async () => {
