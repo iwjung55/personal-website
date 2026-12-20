@@ -237,7 +237,7 @@
     if (!reduced.matches) {
       projects.classList.add("turning");
       clearTimeout(finishTurn);
-      finishTurn = setTimeout(() => projects.classList.remove("turning"), 520);
+      finishTurn = setTimeout(() => projects.classList.remove("turning"), 330);
       for (const [i, card] of list.entries()) {
         card.animate(
           [

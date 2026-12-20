@@ -1,5 +1,5 @@
-// Peep's feet share the curve's distance coordinate. Only the feet, props
-// and a little hop move relative to that point, so the game button stays put.
+// Peep's feet share the curve's distance coordinate. The guide can visit a chart
+// for a moment while its home position keeps tracking the pen.
 const peepGuide = (() => {
   const $ = (q) => document.querySelector(q);
   const chick = $(".peep"),
@@ -47,6 +47,11 @@ const peepGuide = (() => {
   function say(text, big = false) {
     if ($("#flock").open) return;
     clearTimeout(wait);
+    if (visit) {
+      visit.chirp = text;
+      if (big) jump(true);
+      return;
+    }
     clearTimeout(silence);
     // Keep small screens readable by using a tiny margin doodle.
     const small = gutter < 74 && chapter !== "contact";
@@ -99,15 +104,20 @@ const peepGuide = (() => {
       page === "contact" && pt.x > 0
         ? pt.x - Math.min(pt.x * 0.27, size * 0.34)
         : Math.max(-gutter + inset, Math.min(-inset * Math.min(1, near / 34), pt.x));
+    home = { x, y: pt.y };
     walker.style.transform =
-      "translate3d(" + (x - size / 2) + "px," + (pt.y - size * 0.78) + "px,0)";
+      "translate3d(" +
+      (x - size / 2) +
+      "px," +
+      (pt.y - size * 0.78) +
+      "px,0) scale(var(--shrink,1))";
     if (chapter !== page) {
       const first = !chapter;
       chapter = page;
       walker.classList.remove("talk");
       bubble.textContent = "";
       clearTimeout(silence);
-      chick.dataset.scene = scenes[page][0];
+      if (!visit) chick.dataset.scene = scenes[page][0];
       clearTimeout(wait);
       if (!first && !quiet.matches) {
         jump(true);
@@ -190,6 +200,211 @@ const peepGuide = (() => {
     if (msg[e.target.id]) say(msg[e.target.id]);
   });
   $("#shots").addEventListener("outcome", (e) => say(e.detail ? "Nailed it!" : "One more?", true));
+  // Project graph coordinates through the rendered element so the feet
+  // stay on the ink even on the tilted pieces of paper.
+  const center = (el) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  function onGraph(el, x, y) {
+    const matrix = el.getScreenCTM();
+    if (matrix) return new DOMPoint(x, y).matrixTransform(matrix);
+  }
+  const perches = {
+    surface: () => {
+      const canvas = $("#surface");
+      if (!canvas.perch || canvas.hidden) return;
+      const r = canvas.getBoundingClientRect();
+      const [x, y] = canvas.perch;
+      return { x: r.left + (r.width * x) / 640, y: r.top + (r.height * y) / 440 };
+    },
+    profile: () => {
+      const plot = $("#profile-chart");
+      if (plot.perch) return onGraph(plot, ...plot.perch);
+    },
+    lead: () => center($("#pin")),
+    fees: () => {
+      const bar = $(".bars i"),
+        r = bar.getBoundingClientRect();
+      if (r.height) return { x: bar.classList.contains("loss") ? r.left : r.right, y: r.top };
+    },
+    coffee: () => center($(".decay circle")),
+    line: (t) => {
+      const line = $("#scatter line");
+      const pt = line.getPointAtLength(line.getTotalLength() * (0.22 + 0.56 * t));
+      return onGraph(line, pt.x, pt.y);
+    },
+    fit: () => {
+      const fit = $("#scatter path[clip-path]");
+      if (!fit) return perches.line(0.5);
+      const pt = fit.getPointAtLength(fit.getTotalLength() * 0.5);
+      return onGraph(fit, pt.x, pt.y);
+    },
+    aim: () => center($(".bull")),
+    ball: () =>
+      center($(".sports-play[data-game=golf] .golf-ball, .sports-play[data-game=polo] .pool-ball")),
+  };
+  let home, visit, frame, arrival;
+  const main = $("#main");
+  function land() {
+    cancelAnimationFrame(frame);
+    const chirp = visit?.chirp;
+    visit = null;
+    walker.classList.remove("flying");
+    walker.style.removeProperty("translate");
+    walker.style.removeProperty("--shrink");
+    delete walker.dataset.perch;
+    if (chapter) chick.dataset.scene = scenes[chapter][0];
+    if (chirp && !quiet.matches) say(chirp);
+  }
+  function fly(now) {
+    const trip = visit;
+    if (!trip) return;
+    if (Math.abs(scrollY - trip.scroll) > 80) trip.chirp = null;
+    if (quiet.matches || $("#flock").open || Math.abs(scrollY - trip.scroll) > innerHeight * 0.48)
+      return land();
+    const duration = 280;
+    const balance = Math.min(1, Math.max(0, (now - trip.start - duration) / 860));
+    const target = perches[trip.key](balance);
+    const rect = main.getBoundingClientRect();
+    if (
+      !target ||
+      target.y < 64 ||
+      target.y > innerHeight + 36 ||
+      target.x < 12 ||
+      target.x > innerWidth - 12
+    )
+      return land();
+    if (!trip.returning && (now > trip.until || Math.abs(scrollY - trip.scroll) > 80))
+      trip.returning = now - 220 * Math.max(0, 1 - (now - trip.start) / duration);
+    const t = Math.max(
+      0,
+      trip.returning ? 1 - (now - trip.returning) / 220 : (now - trip.start) / duration,
+    );
+    if (trip.returning && t <= 0) return land();
+    const u = Math.min(1, t);
+    const progress = u * u * (3 - 2 * u);
+    const toScale = Math.min(1, (innerWidth < 600 ? 40 : 58) / size);
+    const origin = trip.returning ? null : trip.origin;
+    const shrink = toScale * progress + (origin?.scale ?? 1) * (1 - progress);
+    const dx = target.x - rect.left - home.x;
+    const dy = target.y - rect.top - home.y - 5;
+    const arc = Math.min(96, Math.abs(dx - (origin?.x ?? 0)) * 0.18) * 4 * u * (1 - u);
+    const x = dx * progress + (origin?.x ?? 0) * (1 - progress);
+    const y = dy * progress + (origin?.y ?? 0) * (1 - progress) - arc;
+    trip.position = { x, y, scale: shrink };
+    walker.classList.toggle("flying", u < 1);
+    walker.style.translate = x + "px " + y + "px";
+    walker.style.setProperty("--shrink", shrink);
+    frame = requestAnimationFrame(fly);
+  }
+  const seen = new Set();
+  function perch(key) {
+    if (!home || quiet.matches || $("#flock").open || chick.matches(":focus-visible")) return;
+    clearTimeout(arrival);
+    const now = performance.now();
+    if (visit?.key === key && !visit.returning) {
+      visit.until = now + 1160;
+      visit.scroll = scrollY;
+      return;
+    }
+    const point = perches[key](0);
+    if (!point || point.y < 100 || point.y > innerHeight - 10) return;
+    seen.add(key);
+    const origin = visit?.position;
+    const chirp =
+      walker.classList.contains("talk") && !bubble.classList.contains("tiny")
+        ? bubble.textContent
+        : null;
+    walker.classList.remove("talk");
+    cancelAnimationFrame(frame);
+    visit = { key, start: now, origin, chirp, scroll: scrollY, until: now + 1320 };
+    walker.dataset.perch = key;
+    chick.dataset.scene = {
+      surface: "",
+      profile: "",
+      lead: "pencil",
+      fees: "pencil",
+      coffee: "pencil",
+      line: "glasses",
+      fit: "glasses",
+      aim: "visor",
+      ball: "visor",
+    }[key];
+    frame = requestAnimationFrame(fly);
+  }
+  // One unsolicited visit per graph. A fast pass never summons the bird.
+  const stops = [
+    ["surface", $("#surface")],
+    ["profile", $("#profile-chart")],
+    ["lead", $(".curve")],
+    ["line", $("#scatter")],
+    ["aim", $("#pitch")],
+  ];
+  function explore() {
+    clearTimeout(arrival);
+    if (quiet.matches || !$("#leaf").hidden) return;
+    arrival = setTimeout(() => {
+      if (visit || !$("#leaf").hidden) return;
+      for (const [key, el] of stops) {
+        if (seen.has(key)) continue;
+        const r = el.getBoundingClientRect();
+        const y = r.top + r.height / 2;
+        if (r.width && y > 130 && y < innerHeight * 0.81) {
+          perch(key);
+          if (visit) break;
+        }
+      }
+    }, 180);
+  }
+  addEventListener("scroll", explore, { passive: true });
+  addEventListener("resize", land);
+  quiet.addEventListener("change", land);
+  chick.addEventListener("focus", () => {
+    if (chick.matches(":focus-visible")) land();
+  });
+  const places = {
+    spread: "surface",
+    map: "surface",
+    hills: "surface",
+    dots: "surface",
+    shuffle: "surface",
+    restore: "surface",
+    surface: "surface",
+    "slice-y": "profile",
+    split: "profile",
+    lead: "lead",
+    fees: "fees",
+    hours: "coffee",
+    left: "line",
+    right: "line",
+    scatter: "line",
+    sample: "line",
+    score: "fit",
+    order: "fit",
+    pitch: "aim",
+    aim: "aim",
+    error: "aim",
+    swing: "ball",
+  };
+  function follow(e) {
+    const el = e.target.closest("button, input, #pitch, #scatter, #surface");
+    if (!el) return;
+    const key = places[el.id] || (el.dataset.sport && "aim");
+    if (key) perch(key);
+  }
+  document.addEventListener("input", follow);
+  document.addEventListener("click", follow);
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#pitch, #scatter, #surface")) follow(e);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (e.buttons && e.target.closest("#pitch, #scatter, #surface")) follow(e);
+  });
+  $("#surface").addEventListener("keydown", (e) => {
+    if (e.key.startsWith("Arrow")) perch("surface");
+  });
   step();
   return { move, measure };
 })();

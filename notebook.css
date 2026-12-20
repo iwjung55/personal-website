@@ -1446,3 +1446,27 @@ dialog::backdrop {
     padding-bottom: 0.65rem;
   }
 }
+.walker {
+  transform-origin: 50% 78%;
+}
+.walker[data-perch] .chirp {
+  opacity: 0;
+}
+.walker[data-perch] .peep {
+  clip-path: ellipse(46% 43% at 50% 36%);
+}
+.walker.flying,
+.walker.flying .peep {
+  pointer-events: none;
+}
+.walker[data-perch] .runner {
+  animation: balance 0.52s ease-in-out alternate infinite;
+}
+@keyframes balance {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}

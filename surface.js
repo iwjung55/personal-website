@@ -30,6 +30,8 @@
       }).join("");
     const sum = path(peaks);
     const levels = Array.from({ length: 161 }, (_, i) => height((i - 80) / 48, y));
+    const high = Math.max(...levels);
+    profile.perch = [12 + (376 * levels.indexOf(high)) / 160, 109 - (high * scale * 100) / 243];
     const count = levels.filter((v, i) => v > levels[i - 1] && v >= levels[i + 1]).length;
     $("#peak-count").value = count === 1 ? "1 peak" : count + " peaks";
     profile.querySelector(".sum").setAttribute("d", sum);
@@ -198,6 +200,9 @@
       320 + (130 - 14 * view) * (x * c - y * s),
       295 - 75 * view + (45 + 71 * view) * (x * s + y * c) - z * lift * (1 - view),
     ];
+    // Use the mesh projection for Peep too, including during rotation and reshuffling.
+    const [px, py] = peaks[1];
+    canvas.perch = map ? point(-5 / 3, cut(), 0) : point(px, py, height(px, py) * scale);
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 640, 440);
 

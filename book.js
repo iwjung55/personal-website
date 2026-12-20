@@ -179,8 +179,78 @@
     ["about", "About"],
     ["contact", "Contact"],
   ].map(([id, name]) => ({ el: document.getElementById(id), name }));
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  const chapters = pages.slice(1);
+  for (const [i, { el, name }] of chapters.entries()) {
+    const tab = document.createElement("span");
+    tab.className = "folio";
+    tab.setAttribute("aria-hidden", "true");
+    const number = document.createElement("b");
+    number.textContent = String(i + 2).padStart(2, "0");
+    tab.append(number, name);
+    el.append(tab);
+  }
+
+  // Only one leaf is ever in flight. It pivots at the real section seam,
+  // so ordinary scrolling, anchor jumps and touch momentum stay native.
+  const sheet = document.createElement("div");
+  sheet.className = "page-turn";
+  sheet.setAttribute("aria-hidden", "true");
+  const paper = sheet.appendChild(document.createElement("div"));
+  let flight;
+  function stopTurn() {
+    flight?.cancel();
+    sheet.remove();
+  }
+  function turn({ el, name }, backwards) {
+    stopTurn();
+    if (quiet.matches || el.hidden) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight) return;
+    el.append(sheet);
+    paper.dataset.page = name;
+    // The label is on the front. Switch its visibility as the paper passes edge-on.
+    flight = paper.animate(
+      [
+        { transform: "rotateX(0deg) skewY(0deg) scaleX(1)", opacity: 0, "--front": "1" },
+        { transform: "rotateX(20deg) skewY(-1deg) scaleX(.98)", opacity: 0.98, offset: 0.14 },
+        { transform: "rotateX(74deg) skewY(-3deg) scaleX(.88)", opacity: 1, offset: 0.4 },
+        { transform: "rotateX(135deg) skewY(-2deg) scaleX(.94)", opacity: 0.98, offset: 0.68 },
+        { transform: "rotateX(179deg) skewY(0deg) scaleX(1)", opacity: 0, "--front": "0" },
+      ],
+      {
+        duration: 330,
+        easing: "cubic-bezier(.32,.04,.27,1)",
+        direction: backwards ? "reverse" : "normal",
+      },
+    );
+    flight.onfinish = (e) => {
+      if (e.target === flight) sheet.remove();
+    };
+  }
+  // Use a small dead zone so touchpad jitter cannot re-trigger a fold.
+  let turned = 0,
+    lastY = scrollY;
+  function trackTurns(scrolling) {
+    const y = scrollY,
+      down = y > lastY;
+    const finish = document.documentElement.scrollHeight - innerHeight;
+    const threshold = innerHeight * 0.66;
+    const count =
+      chapters.findLastIndex(({ el }, i) => {
+        const pad = i < turned ? 22 : -12;
+        const seam = el.getBoundingClientRect().top;
+        return !el.hidden && (seam <= threshold + pad || y >= finish - (i < turned ? 32 : 2));
+      }) + 1;
+    const crossed = down ? count > turned : count < turned;
+    if (scrolling && y !== lastY && crossed) turn(chapters[down ? count - 1 : count], !down);
+    turned = count;
+    lastY = y;
+  }
+  quiet.addEventListener("change", stopTurn);
   let page = -1;
-  function update() {
+  function update(event) {
+    trackTurns(event?.type === "scroll");
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const i = end
       ? pages.length

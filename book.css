@@ -4,7 +4,7 @@
 #binding {
   --nav-height: 4.9rem;
   --air: clamp(10px, 1.2vw, 24px);
-  height: clamp(320px, 76svh, 920px);
+  height: clamp(240px, 52svh, 660px);
 }
 #leaf {
   position: fixed;
@@ -514,7 +514,7 @@
       transparent 52%
     );
     pointer-events: none;
-    animation: turn-note 0.5s ease-in-out forwards;
+    animation: turn-note 0.31s ease-in-out forwards;
     mask-image: linear-gradient(black 74%, transparent);
   }
   @keyframes turn-note {
@@ -816,5 +816,124 @@ body:has(#binding:not([hidden])) .bar:before {
   }
   .prediction span {
     font-size: 0.73rem;
+  }
+}
+
+/* A tab stays on the seam after the sheet has turned. */
+#main .chapter {
+  border-top: 1px solid #bfb9a6;
+  scroll-margin-top: 1rem;
+  --tab-paper: #eddbb4;
+}
+#main #lab {
+  --tab-paper: #c8dfce;
+}
+#main #shots {
+  --tab-paper: #c9dfeb;
+}
+#main #experience {
+  --tab-paper: #f2cfb4;
+}
+#main #about {
+  --tab-paper: #ded3e8;
+}
+#main #contact {
+  --tab-paper: #d4dfb8;
+}
+.folio {
+  position: absolute;
+  top: 0;
+  right: 1.2%;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.18rem 1.35rem 0.28rem 0.92rem;
+  font: 600 1.28rem/1 var(--hand);
+  color: #264637;
+  background: linear-gradient(178deg, #785c3414, transparent 45%), var(--tab-paper);
+  border: 1px solid #785c3421;
+  border-radius: 4px 3px 9px 3px;
+  box-shadow: 0 2px 3px #68412116;
+  pointer-events: none;
+  transform: translateY(-40%) rotate(-1.3deg);
+}
+.folio:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 6px solid;
+  border-color: var(--paper) var(--paper) #60492f30 #60492f30;
+}
+.folio b {
+  font: 500 0.75rem var(--mono);
+  color: #435341;
+}
+@media (max-width: 600px) {
+  .folio {
+    font-size: 1.12rem;
+    padding: 0.13rem 1.2rem 0.23rem 0.65rem;
+  }
+  .folio b {
+    font-size: 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-turn {
+    --depth: clamp(150px, 36svh, 395px);
+    position: absolute;
+    top: calc(-1.45 * var(--depth));
+    height: calc(2.9 * var(--depth));
+    inset-inline: -2.4%;
+    overflow: clip;
+    pointer-events: none;
+    z-index: 2;
+    perspective: 1800px;
+    perspective-origin: 50% 50%;
+  }
+  .page-turn > div {
+    position: absolute;
+    inset: 50% 1.2% auto;
+    height: var(--depth);
+    transform-origin: 50% 0;
+    background:
+      linear-gradient(
+        177deg,
+        #82684736,
+        transparent 12%,
+        #ffffff80 58%,
+        #e6dfcc85 85%,
+        #b6925826 96%,
+        #fff9e3 100%
+      ),
+      linear-gradient(#637d7820 1px, transparent 1px) 0 0 / 26px 26px,
+      linear-gradient(90deg, #637d7820 1px, transparent 1px) 0 0 / 26px 26px,
+      #fffbee;
+    border: 1px solid #c7bda5;
+    border-radius: 0 0 25px 4px;
+    box-shadow:
+      0 10px 28px #47351f36,
+      0 3px 6px #4f412522;
+  }
+  .page-turn > div:before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 5%;
+    border-left: 1px solid #b54c2e44;
+    background: radial-gradient(circle at center, #89775850 4px, #fffff8 5px, transparent 7px) 50%
+      0 / 12% 22px repeat-x;
+  }
+  .page-turn > div:after {
+    content: attr(data-page);
+    opacity: var(--front, 1);
+    position: absolute;
+    bottom: 0;
+    right: 6%;
+    padding: 0.15em 1.25em;
+    font: 600 clamp(1.4rem, 2.8vw, 2.5rem) var(--hand);
+    color: #235337;
+    background: var(--tab-paper);
+    transform: rotate(-2deg);
   }
 }
