@@ -5,11 +5,18 @@ An interactive portfolio for statistics and machine learning work. Open [index.h
 ## Site files
 
 - `index.html` contains the project summaries, experience, skills, and contact details. The supplied résumé is served unchanged as `resume.pdf`. The portrait comes from [Isaac’s earlier portfolio](https://github.com/iwjung55/isaac-jung-portfolio).
-- `surface.js` projects three Gaussian components onto a rotating mesh. Spread scales both standard deviations, with height normalized to the tallest point. Drag, tap, or press the arrow keys to rotate, use the die to reposition the components, or choose Reset to restore the initial view.
-- `lab.js` generates 16 training points and 12 held-out points per round. It fits a line with ordinary least squares on the training sample and compares test RMSE with the visitor’s line.
+- `surface.js` projects three Gaussian components onto a rotating mesh. Spread scales both standard deviations, with height normalized to the tallest point. Drag, tap, or press the arrow keys to rotate, use the die to reposition the components, or choose Reset to restore the initial view. Show points samples a weighted mixture using the area under each component, then plots the observations at ground level.
+- `lab.js` generates 16 training points and 12 held-out points per round. It fits a line with ordinary least squares on the training sample and compares test RMSE with the visitor’s line. After scoring, the degree slider refits a polynomial up to degree nine. Only the training observations determine the coefficients.
 - `charts.js` powers the embedded previews and full project pages. [ArbBot](arbbot.html) uses deterministic five-second synthetic quotes and the [project’s modeled costs](https://github.com/iwjung55/arb-bot/blob/1a0a60b72cbca13bc817b20998419f29151042a2/arb_bot/server.py#L260-L290).
 - [Humanitarian funding gaps](funding.html) is a separate visualization created for this portfolio. The original Databricks notebook is not included. The selected plan totals and map paths are local in `assets/plans.js` and `assets/base-map.svg`.
 - The OFL licenses for EB Garamond, Plus Jakarta Sans, and Caveat are in `assets/fonts/`.
+
+## Notebook interactions
+
+- The orange stroke in `notebook.js` follows scrolling and resizes to the five section boundaries. Reduced motion displays the completed path. The artwork is a single generated watercolor atlas in `assets/field-notes.webp`.
+- The chick at the first divider opens Find the flock. In `flock.js`, each round uses ten points ordered by distance from the center. The first k points decide the winning class. Escape closes the game.
+- The ten entries can be filtered by topic. Meridian uses an illustrative sigmoid, separate from the project's pregame model. Crosswind uses the December 17 research brief's training and validation means for a three-stock paper replay, subtracting a selectable flat cost per trade. The chart omits the older test period discussed in the text.
+- World Cup penalty metrics come from the project notebook and include post-kick information. The openGym routing, LLM puzzle, coffee curve and kart lap run locally as demonstrations. No credentials, trading clients, private source code or user datasets are needed.
 
 ## Data attribution
 

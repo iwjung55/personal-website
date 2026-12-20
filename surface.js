@@ -14,11 +14,37 @@
     let z = 0;
     for (const [cx, cy, amplitude, sx, sy] of peaks) {
       z +=
-        amplitude * Math.exp(-0.5 * (((x - cx) / (sx * spread)) ** 2 + ((y - cy) / (sy * spread)) ** 2));
+        amplitude *
+        Math.exp(-0.5 * (((x - cx) / (sx * spread)) ** 2 + ((y - cy) / (sy * spread)) ** 2));
     }
     return z;
   }
 
+  // Sample from the underlying mixture. Component mass is proportional
+  // to amplitude times both standard deviations. Keep the draws fixed
+  // while dragging so that points track their components.
+  const dots = document.querySelector("#dots");
+  const weights = original.map(([, , a, sx, sy]) => a * sx * sy);
+  const samples = Array.from({ length: 360 }, () => {
+    const u = Math.random() * weights.reduce((a, b) => a + b, 0);
+    const i = u < weights[0] ? 0 : u < weights[0] + weights[1] ? 1 : 2;
+    const r = Math.sqrt(-2 * Math.log(1 - Math.random())),
+      t = 2 * Math.PI * Math.random();
+    return [i, r * Math.cos(t), r * Math.sin(t)];
+  });
+  let show = false;
+  function toggle(value) {
+    show = value;
+    dots.setAttribute("aria-pressed", show);
+    dots.textContent = show ? "Hide points" : "Show points";
+    document.querySelector("#hint p").textContent = show
+      ? "These are samples from the three clusters, projected onto the grid. Try changing the spread."
+      : "Each hill is a cluster of data. Turn up the spread to see where they overlap.";
+  }
+  dots.addEventListener("click", () => {
+    toggle(!show);
+    render();
+  });
   const size = 100;
   let mesh;
   function recalculate() {
@@ -79,15 +105,27 @@
         ctx.moveTo(...prev[i]);
         ctx.lineTo(...next[i]);
       }
-      ctx.strokeStyle = "#1e554596";
+      ctx.strokeStyle = show ? "#1e554531" : "#1e554596";
       ctx.stroke();
       ctx.beginPath();
       for (const p of next) ctx.lineTo(...p);
-      ctx.strokeStyle = "#164e39";
+      ctx.strokeStyle = show ? "#164e3949" : "#164e39";
       ctx.stroke();
       prev = next;
     }
 
+    if (show)
+      for (const [i, dx, dy] of samples) {
+        const [cx, cy, , sx, sy] = peaks[i];
+        const x = cx + dx * spread * sx,
+          y = cy + dy * spread * sy;
+        if (Math.max(Math.abs(x), Math.abs(y)) > 5 / 3) continue;
+        const [px, py] = point(x, y, 0);
+        ctx.fillStyle = ["#ad431fed", "#114c39e0", "#315ca1e6"][i];
+        ctx.beginPath();
+        ctx.arc(px, py, 3.3, 0, 2 * Math.PI);
+        ctx.fill();
+      }
     for (const [x, y] of peaks) {
       const [px, py] = point(x, y, height(x, y) * scale);
       ctx.strokeStyle = "#164e39";
@@ -169,6 +207,7 @@
   document.querySelector("#restore").addEventListener("click", () => {
     angle = 0;
     width.value = 100;
+    toggle(false);
     peaks = original;
     update();
   });

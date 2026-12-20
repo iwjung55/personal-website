@@ -13,8 +13,15 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="assets/fonts/eb-garamond.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="notebook.css" />
     <script src="portfolio.js" defer></script>
 
     <script src="charts.js" defer></script>
@@ -62,6 +69,7 @@
       <section class="case-top">
         <div>
           <p class="label">Prediction markets · Python</p>
+          <span class="sketch s2" aria-hidden="true"></span>
           <h1>ArbBot</h1>
           <p class="bio">
             How much of a price gap survives fees? Move the slider through ten minutes of simulated
@@ -96,7 +104,10 @@
               min="0"
               max="120"
               value="92"
-              aria-label="Replay time in five-second intervals" /><output for="scan" id="clock"></output
+              aria-label="Replay time in five-second intervals" /><output
+              for="scan"
+              id="clock"
+            ></output
           ></label>
           <div class="outcomes">
             <span>Pair cost <b id="cost"></b></span><span>Net gap <b id="edge"></b></span>
@@ -112,22 +123,22 @@
         <div>
           <h3>Match the contracts</h3>
           <p>
-            I wrote a Python pipeline that pulls quotes through both exchanges’ APIs. A similar title is
-            only a candidate match. If the cutoff dates or settlement rules differ, two contracts can
-            have different outcomes.
+            I wrote a Python pipeline that pulls quotes through both exchanges’ APIs. A similar
+            title is only a candidate match. If the cutoff dates or settlement rules differ, two
+            contracts can have different outcomes.
           </p>
           <h3>Price both sides</h3>
           <p>
             The chart shows simulated YES asks. The replay assumes a one-cent bid–ask spread on each
-            venue and derives the NO ask from the YES bid. It compares both combinations of YES on one
-            venue and NO on the other, including the project’s modeled Kalshi fee and a half-cent
-            slippage buffer per pair.
+            venue and derives the NO ask from the YES bid. It compares both combinations of YES on
+            one venue and NO on the other, including the project’s modeled Kalshi fee and a
+            half-cent slippage buffer per pair.
           </p>
           <h3>Check the gap</h3>
           <p>
-            Net gap is 100¢ minus the cheaper pair cost. A positive value depends on identical settlement
-            and both orders filling at the displayed prices. The replay uses synthetic quotes to explain
-            the calculation. It doesn’t show historical returns or place orders.
+            Net gap is 100¢ minus the cheaper pair cost. A positive value depends on identical
+            settlement and both orders filling at the displayed prices. The replay uses synthetic
+            quotes to explain the calculation. It doesn’t show historical returns or place orders.
           </p>
         </div>
       </section>

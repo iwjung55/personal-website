@@ -15,13 +15,57 @@
     return [my - m * mx, my + m * (100 - mx)];
   }
   const rmse = (line) => Math.sqrt(mean(test.map(([x, y]) => (y - predict(line, x)) ** 2)));
+  const order = document.querySelector("#order");
+  const handles = document.querySelector(".handles");
+  // Discrete orthogonal polynomials on training x values. Apply the same
+  // recurrence to held-out and plotting positions without fitting on them.
+  function polynomial(degree) {
+    const grid = Array.from({ length: 201 }, (_, i) => [i / 2, 0]);
+    const all = training.concat(test, grid);
+    const n = training.length;
+    const xs = all.map(([x]) => x / 50 - 1);
+    const dot = (a, b) => training.reduce((sum, _, i) => sum + a[i] * b[i], 0);
+    const observed = training.map((p) => p[1]);
+    const predictions = xs.map(() => 0);
+    const basis = [];
+    for (let i = 0; i <= degree; i++) {
+      const q = i === 0 ? xs.map(() => 1) : xs.map((x, j) => x * basis[i - 1][j]);
+      for (const b of basis) {
+        const projection = dot(q, b);
+        q.forEach((v, j) => (q[j] = v - projection * b[j]));
+      }
+      const norm = Math.sqrt(dot(q, q));
+      q.forEach((v, j) => (q[j] = v / norm));
+      const coeff = dot(q, observed);
+      predictions.forEach((v, j) => (predictions[j] = v + coeff * q[j]));
+      basis.push(q);
+    }
+    const loss = (rows, start) =>
+      Math.sqrt(mean(rows.map(([, y], i) => (predictions[i + start] - y) ** 2))).toFixed(2);
+    document.querySelector(".fit .legend span:last-child").textContent =
+      degree === 1 ? "Linear model" : "Degree " + degree + " fit";
+    document.querySelector("#degree").value = degree;
+    document.querySelector("#loss").textContent =
+      "RMSE · Train " + loss(training, 0) + " · Test " + loss(test, n);
+    const d = grid
+      .map(([x], j) => plotX(x) + " " + plotY(predictions[n + test.length + j]))
+      .join(" L");
+    return (
+      '<defs><clipPath id="frame"><rect width="560" height="300" x="40" y="30"/></clipPath></defs><path d="M' +
+      d +
+      '" clip-path="url(#frame)" stroke="#2d2721" stroke-width="3.5" fill="none"/>'
+    );
+  }
+  order.addEventListener("input", draw);
   const plotX = (x) => 40 + x * 5.6;
   const plotY = (y) => 330 - y * 3;
   const inputLine = () => ends.map((el) => Number(el.value));
   const segment = ([a, b], color) =>
     `<line x1="40" x2="600" y1="${plotY(a)}" y2="${plotY(b)}" stroke="${color}" stroke-width="3.5"/>`;
   const points = (data, color) =>
-    data.map(([x, y]) => `<circle cx="${plotX(x)}" cy="${plotY(y)}" r="6" fill="${color}"/>`).join("");
+    data
+      .map(([x, y]) => `<circle cx="${plotX(x)}" cy="${plotY(y)}" r="6" fill="${color}"/>`)
+      .join("");
   function draw() {
     const line = inputLine();
     const [a, b] = line;
@@ -38,7 +82,7 @@
       points(training, "#326552") +
       segment(line, "#bc451f") +
       (revealed
-        ? points(test, "#4269af") + segment(model, "#2d2721")
+        ? polynomial(+order.value) + points(test, "#4269af")
         : line
             .map(
               (y, i) =>
@@ -64,6 +108,10 @@
         const y = predict(trend, x) + (Math.random() + Math.random() - 1) * 24;
         return [x, Math.min(99, Math.max(1, y))];
       });
+    plot.style.cursor = "";
+    document.querySelector("#game-title + p").hidden = false;
+    handles.hidden = false;
+    order.value = 1;
     training = sample(16);
     test = sample(12);
     model = fit(training);
@@ -97,6 +145,9 @@
   ends.forEach((el) => el.addEventListener("input", draw));
   score.addEventListener("click", () => {
     if (revealed) return start();
+    plot.style.cursor = "default";
+    document.querySelector("#game-title + p").hidden = true;
+    handles.hidden = true;
     revealed = true;
     const yours = rmse(inputLine()).toFixed(2),
       computer = rmse(model).toFixed(2);
@@ -106,7 +157,7 @@
         : Number(yours) < Number(computer)
           ? "You beat the model!"
           : "The model was closer.";
-    result.innerHTML = `<strong>${verdict}</strong> Your RMSE was ${yours}. The model scored ${computer} on the same 12 hidden points.`;
+    result.innerHTML = `<strong>${verdict}</strong> Your RMSE was ${yours}. The straight-line model scored ${computer} on the same 12 hidden points.`;
     score.textContent = "Play again";
     document.querySelector("#sample").hidden = true;
     ends.forEach((el) => (el.disabled = true));

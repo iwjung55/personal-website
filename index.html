@@ -16,15 +16,27 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="preload" href="assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="assets/fonts/eb-garamond.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="styles.css" />
     <script src="portfolio.js" defer></script>
     <script src="assets/plans.js" defer></script>
     <script src="charts.js" defer></script>
     <script src="surface.js" defer></script>
     <script src="lab.js" defer></script>
+    <link rel="stylesheet" href="notebook.css" />
+    <script defer src="notebook.js"></script>
+    <script defer src="flock.js"></script>
     <noscript
       ><style>
+        .filters,
+        .peep,
+        .demo,
         .lab-link,
         #lab,
         .dashboard > :not(noscript):not(.dash-head),
@@ -86,6 +98,15 @@
       </div>
     </header>
     <main id="main" class="wrap">
+      <svg class="trail" aria-hidden="true">
+        <path class="guide" />
+        <path class="drawn" />
+        <g class="knots"></g>
+        <g class="nib">
+          <circle r="6" />
+          <circle r="2.4" />
+        </g>
+      </svg>
       <section class="hero" aria-labelledby="name">
         <div class="intro">
           <div class="hello">
@@ -103,17 +124,22 @@
           </div>
           <h1 id="name">Isaac <em>Jung</em><span>.</span></h1>
           <p class="bio">
-            I study <strong>statistics and machine learning at Carnegie Mellon</strong>. I write code to
-            find price gaps between markets and figure out what AI safety tests miss.
+            I study <strong>statistics and machine learning at Carnegie Mellon</strong>. I like
+            questions I can test. How good are sports forecasts? What do AI safety checks miss?
           </p>
-          <p class="availability">CMU ’28 <span>·</span> Open to data science &amp; ML internships</p>
+          <p class="availability">
+            CMU ’28 <span>·</span> Open to data science &amp; ML internships
+          </p>
           <div class="actions">
             <a class="button" href="#work">See my projects</a>
             <div class="social">
               <a href="https://github.com/iwjung55" aria-label="GitHub" title="GitHub"
                 ><svg aria-hidden="true"><use href="#git" /></svg
               ></a>
-              <a href="https://www.linkedin.com/in/isaacwjung" aria-label="LinkedIn" title="LinkedIn"
+              <a
+                href="https://www.linkedin.com/in/isaacwjung"
+                aria-label="LinkedIn"
+                title="LinkedIn"
                 ><svg aria-hidden="true"><use href="#linkedin" /></svg
               ></a>
               <a href="mailto:iwjung@andrew.cmu.edu" aria-label="Email Isaac" title="Email Isaac"
@@ -150,10 +176,16 @@
             aria-describedby="hint"
           ></canvas>
           <figcaption id="hint" hidden>
-            <div class="plot-title"><strong>Gaussian mixture</strong></div>
+            <div class="plot-title">
+              <strong>Gaussian mixture</strong
+              ><button id="dots" aria-pressed="false" title="Sample points from the mixture">
+                Show points
+              </button>
+            </div>
             <div class="settings">
               <label
-                >Spread <input type="range" id="spread" min="75" max="145" step="1" value="100" /><output
+                >Spread
+                <input type="range" id="spread" min="75" max="145" step="1" value="100" /><output
                   for="spread"
                   id="width"
                   >1.00×</output
@@ -167,23 +199,135 @@
               </button>
               <button id="restore" aria-label="Reset graph" title="Reset graph">Reset</button>
             </div>
-            <p>Each hill represents a cluster of points. Widen the curves to see them merge.</p>
+            <p>Each hill is a cluster of data. Turn up the spread to see where they overlap.</p>
             <span class="sr-only"
-              >The height is proportional to the probability density, rescaled to fit the plot. Use the
-              arrow keys to rotate. Tap either side to turn.</span
+              >The height is proportional to the probability density, rescaled to fit the plot. Use
+              the arrow keys to rotate. Tap either side to turn.</span
             >
           </figcaption>
         </figure>
       </section>
       <section class="chapter" id="work" aria-labelledby="selected">
         <div class="section-head">
-          <h2 id="selected">Selected projects</h2>
+          <h2 id="selected">Things I’ve built</h2>
+          <button
+            class="peep"
+            aria-label="A little chick. Play Find the flock"
+            aria-haspopup="dialog"
+          >
+            <span class="steps" aria-hidden="true"></span
+            ><span class="sketch s12" aria-hidden="true"></span><span class="chirp">psst!</span>
+          </button>
           <a class="profile" href="https://github.com/iwjung55"
             ><svg aria-hidden="true"><use href="#git" /></svg>GitHub</a
           >
         </div>
+
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button data-filter="all" aria-pressed="true">All <span>10</span></button>
+          <button data-filter="ml" aria-pressed="false">Machine learning</button>
+          <button data-filter="markets" aria-pressed="false">Markets</button>
+          <button data-filter="data" aria-pressed="false">Data</button>
+          <button data-filter="apps" aria-pressed="false">Apps</button>
+          <span class="sr-only" role="status" id="matches"></span>
+        </div>
         <div class="projects">
-          <article>
+          <article data-tags="ml markets apps" id="meridian">
+            <div class="poster orange">
+              <div class="poster-top">
+                <span class="sketch s0" aria-hidden="true"></span>
+                <div><span>Meridian</span><em>How safe is a lead?</em></div>
+              </div>
+              <div class="demo">
+                <svg
+                  class="curve"
+                  viewBox="0 0 450 116"
+                  role="img"
+                  aria-label="Illustrative logistic curve for win probability versus score margin"
+                >
+                  <path d="M18 8V104H432M225 8V104M18 56H432" class="axis" />
+                  <path id="logit" />
+                  <path id="drop" />
+                  <circle id="pin" r="6" />
+                  <text x="18" y="19">100%</text>
+                  <text x="432" y="98" text-anchor="end">0%</text>
+                </svg>
+                <label class="control"
+                  >Lead <output id="lead-value" for="lead"></output
+                  ><input type="range" min="-15" max="15" value="4" id="lead" /><output
+                    id="chance"
+                    for="lead"
+                  ></output
+                ></label>
+                <small>Illustrative model · Drag to change the score</small>
+              </div>
+            </div>
+            <p class="label">Swift · JavaScript · Logistic regression</p>
+            <h3>Meridian</h3>
+            <p>
+              I built a Mac app and a cloud dashboard for event markets. In my NBA replay, I train
+              on earlier games, then compare forecasts with pregame prices on later dates.
+            </p>
+            <details class="notes">
+              <summary>How I test a forecast</summary>
+              <p>
+                I match ESPN results with one-minute Kalshi quotes before tipoff. The 28-day replay
+                fits a regularized logistic model in time order so a later result can’t slip into
+                training.
+              </p>
+              <p>
+                Try the simplified score model above. Its curve uses just one input, the lead, with
+                p = 1 / (1 + exp(−lead / 4)). The coefficient is illustrative. My replay uses
+                pregame data.
+              </p>
+            </details>
+          </article>
+          <article data-tags="markets data apps" id="crosswind">
+            <div class="poster blue">
+              <div class="poster-top">
+                <span class="sketch s1" aria-hidden="true"></span>
+                <div><span>Crosswind</span><em>What if costs double?</em></div>
+              </div>
+              <div class="demo">
+                <div class="bars">
+                  <div>
+                    Train <span><i></i></span><b></b>
+                  </div>
+                  <div>
+                    Validation <span><i></i></span><b></b>
+                  </div>
+                </div>
+                <label class="control"
+                  >Cost
+                  <input type="range" min="0" max="16" value="4" step="0.5" id="fees" /><output
+                    id="fee-value"
+                    for="fees"
+                  ></output
+                ></label>
+                <small>Paper replay · Net basis points per trade</small>
+              </div>
+            </div>
+            <p class="label">Python · Alpaca · Time series</p>
+            <h3>Crosswind</h3>
+            <p>
+              I screened 5,376 strategy variants for a paper trading app. The three-stock strategy
+              looked promising on recent data. At double the cost, each rule lost money on older
+              data.
+            </p>
+            <details class="notes">
+              <summary>What failed the backtest?</summary>
+              <p>
+                The scanner watches 20 stocks and ETFs. The paper trial used MU, MSFT and AMZN. I
+                needed five trades a day, but the validation replay averaged only 1.43.
+              </p>
+              <p>
+                Move cost from 4 to 8 basis points to stress-test the two recent windows. I used
+                those results to pick the rules, so I’d need fresh data to confirm them. The older
+                window isn’t in this chart.
+              </p>
+            </details>
+          </article>
+          <article data-tags="markets data">
             <div class="dashboard markets">
               <div class="dash-head"><strong>ArbBot</strong><span>Simulated replay</span></div>
               <div class="legend">
@@ -215,17 +359,19 @@
               <noscript>Enable JavaScript to replay simulated quotes.</noscript>
             </div>
             <p class="label">Python · pandas · NumPy · REST APIs</p>
-            <h3><a href="arbbot.html">ArbBot</a></h3>
+            <h3 class="spot">
+              <a href="arbbot.html">ArbBot</a><span class="sketch s2" aria-hidden="true"></span>
+            </h3>
             <p>
-              I built a scanner that checks Polymarket and Kalshi every five seconds. I ranked 1,000+
-              markets by estimated edge and backtested the results.
+              I built a scanner that checks Polymarket and Kalshi every five seconds. I ranked
+              1,000+ markets by estimated edge and backtested the results.
             </p>
             <div class="links">
               <a class="text-link" href="arbbot.html">Explore replay</a
               ><a class="text-link" href="https://github.com/iwjung55/arb-bot">Source code</a>
             </div>
           </article>
-          <article>
+          <article data-tags="data">
             <div class="dashboard aid">
               <div class="dash-head"><strong>Funding gaps</strong><span>OCHA · 2025</span></div>
               <div class="legend mapkey">
@@ -248,7 +394,10 @@
               <noscript>Enable JavaScript to compare the 22 plans.</noscript>
             </div>
             <p class="label">Databricks · Python · Geospatial analysis</p>
-            <h3><a href="funding.html">UN × Databricks Datathon</a></h3>
+            <h3 class="spot">
+              <a href="funding.html">UN × Databricks Datathon</a
+              ><span class="sketch s3" aria-hidden="true"></span>
+            </h3>
             <p>
               I mapped funding shortfalls across 100+ crises in 50 countries. This preview uses a
               separate snapshot of 22 UN response plans.
@@ -262,23 +411,179 @@
               >
             </div>
           </article>
-        </div>
-        <div class="more">
-          <h3>Caffeine Recorder</h3>
-          <p>A TypeScript app that models caffeine decay and stores drink history locally.</p>
-          <div class="links">
-            <a class="text-link" href="https://iwjung55.github.io/caftracker/">Try the app</a
-            ><a class="text-link" href="https://github.com/iwjung55/caftracker">Source code</a>
-          </div>
+          <article class="entry" data-tags="ml data">
+            <div class="stamp">
+              <span class="sketch s4" aria-hidden="true"></span>
+              <div>
+                <p class="label">Python · scikit-learn</p>
+                <h3>World Cup penalties</h3>
+              </div>
+            </div>
+            <p>
+              I compared three classifiers on 279 penalties. Logistic regression led with 75% test
+              accuracy.
+            </p>
+            <details class="notes">
+              <summary>Compare the models</summary>
+              <div class="inside">
+                <label
+                  >Test metric
+                  <select id="metric">
+                    <option>Accuracy</option>
+                    <option>ROC AUC</option>
+                  </select></label
+                >
+                <div id="bench" aria-live="polite"></div>
+                <p>
+                  I used a stratified 80/20 split. The model sees whether a shot was on target, so
+                  it describes an observed kick. A pre-kick forecast would need different features.
+                </p>
+              </div>
+            </details>
+          </article>
+          <article class="entry" data-tags="ml data">
+            <div class="stamp">
+              <span class="sketch s9" aria-hidden="true"></span>
+              <div>
+                <p class="label">Hugging Face · Evaluation</p>
+                <h3>LLM safety research</h3>
+              </div>
+            </div>
+            <p>
+              I tested 5,000+ prompts across 50+ benchmarks and logged over 35 recurring ways the
+              checks failed.
+            </p>
+            <details class="notes">
+              <summary>Try a benchmark puzzle</summary>
+              <div class="inside">
+                <p>
+                  Imagine a test with 95 ordinary prompts and five unsafe ones. A checker labels
+                  every answer safe. How many unsafe answers does it catch?
+                </p>
+                <div class="quiz"><button>95%</button><button>5%</button><button>0%</button></div>
+                <p role="status"></p>
+              </div>
+            </details>
+          </article>
+          <article class="entry" data-tags="ml apps">
+            <div class="stamp">
+              <span class="sketch s7" aria-hidden="true"></span>
+              <div>
+                <p class="label">Python · Flask · Retrieval</p>
+                <h3>openGym</h3>
+              </div>
+            </div>
+            <p>
+              I built the chat UI and guardrails for a campus gym assistant that looks up occupancy
+              and forecasts.
+            </p>
+            <details class="notes">
+              <summary>Trace a sample question</summary>
+              <div class="inside">
+                <label
+                  >Ask the gym bot<select id="ask">
+                    <option>How busy is the gym now?</option>
+                    <option>How busy will it be at 5?</option>
+                    <option>Can you do my homework?</option>
+                  </select></label
+                >
+                <p id="route" role="status"></p>
+                <p class="note">Illustrative routing only. No live gym data or AI calls.</p>
+              </div>
+            </details>
+          </article>
+          <article class="entry" data-tags="data apps">
+            <div class="stamp">
+              <span class="sketch s6" aria-hidden="true"></span>
+              <div>
+                <p class="label">Python · Data validation</p>
+                <h3>pesti.ai</h3>
+              </div>
+            </div>
+            <p>
+              I built an offline field log that checks records against California pesticide labels.
+              Missing evidence gets its own result.
+            </p>
+            <details class="notes">
+              <summary>What changed my mind?</summary>
+              <div class="inside">
+                <p>
+                  I also tested whether spray patterns showed escalation. Of 4,252 groups, seven
+                  passed my initial checks. Pooling the groups for a different permutation test left
+                  zero. That sensitivity made the trend too fragile to report as a finding.
+                </p>
+              </div>
+            </details>
+          </article>
+          <article class="entry" data-tags="apps data">
+            <div class="stamp">
+              <span class="sketch s5" aria-hidden="true"></span>
+              <div>
+                <p class="label">TypeScript · Local storage</p>
+                <h3>Caffeine Recorder</h3>
+              </div>
+            </div>
+            <p>
+              I made a little app that turns a list of drinks into a curve showing how much caffeine
+              is left over time.
+            </p>
+            <details class="notes">
+              <summary>Try the decay curve</summary>
+              <div class="inside">
+                <label class="control"
+                  >Hours <input type="range" id="hours" min="0" max="15" value="5" /><output
+                    for="hours"
+                    id="elapsed"
+                  ></output></label
+                ><svg class="decay" viewBox="0 0 300 80" aria-hidden="true">
+                  <path />
+                  <circle r="5" />
+                </svg>
+                <p id="cup" role="status"></p>
+                <div class="links">
+                  <a class="text-link" href="https://iwjung55.github.io/caftracker/">Try the app</a
+                  ><a class="text-link" href="https://github.com/iwjung55/caftracker"
+                    >Source code</a
+                  >
+                </div>
+              </div>
+            </details>
+          </article>
+          <article class="entry" data-tags="apps">
+            <div class="stamp">
+              <span class="sketch s8" aria-hidden="true"></span>
+              <div>
+                <p class="label">Python · CMU Graphics</p>
+                <h3>Kart racer</h3>
+              </div>
+            </div>
+            <p>
+              I coded a top-down racer with computer drivers, collision handling, boost pads, and a
+              scrolling camera.
+            </p>
+            <details class="notes">
+              <summary>Race a paper lap</summary>
+              <div class="inside">
+                <svg class="track" viewBox="0 0 320 124" aria-hidden="true">
+                  <path d="M50 62C50 -10 160 65 224 23S314 124 216 100S50 148 50 62Z" />
+                  <circle r="8" cx="50" cy="62" /></svg
+                ><button class="text-link" id="lap">Start lap</button>
+                <p role="status" id="lap-time">
+                  Tap again as the dot reaches the starting line. This is a timing mini-game
+                  inspired by the racer.
+                </p>
+              </div>
+            </details>
+          </article>
         </div>
       </section>
       <section class="chapter lab" id="lab" aria-labelledby="game-title">
         <div>
-          <p class="label">A little experiment</p>
+          <p class="label">Your turn to fit a line</p>
           <h2 id="game-title">Beat the model</h2>
           <p>
-            Can you predict 12 hidden points better than a least-squares model? Fit the orange line to
-            the green dots by dragging either end.
+            Can you predict 12 hidden points better than a least-squares model? Fit the orange line
+            to the green dots by dragging either end.
           </p>
           <div id="result" aria-live="polite"></div>
           <div class="controls">
@@ -286,7 +591,8 @@
             ><button class="text-link" id="sample">New data</button>
           </div>
           <p class="note">
-            Both lines face the same simulated test points. Lower root mean squared error (RMSE) wins.
+            I score both lines on the same simulated test points. Lower root mean squared error
+            (RMSE) wins.
           </p>
         </div>
         <div class="fit">
@@ -306,12 +612,29 @@
             ><label>Right end <input type="range" min="0" max="100" id="right" value="60" /></label>
           </div>
           <output id="formula"></output>
+          <div class="reveal complexity" hidden>
+            <label class="control"
+              >Polynomial degree <input type="range" min="1" max="9" id="order" value="1" /><output
+                id="degree"
+                for="order"
+                >1</output
+              ></label
+            >
+            <div id="loss" role="status"></div>
+            <p class="note">
+              Try a higher degree. If the curve hugs the training dots but misses the blue dots,
+              you’re seeing overfitting.
+            </p>
+          </div>
         </div>
       </section>
       <section class="chapter experience" id="experience" aria-labelledby="history">
         <div>
           <h2 id="history">Experience</h2>
-          <a class="text-link" href="resume.pdf" download="Isaac-Jung-Resume.pdf">Download résumé</a>
+          <span class="sketch s10" aria-hidden="true"></span>
+          <a class="text-link" href="resume.pdf" download="Isaac-Jung-Resume.pdf"
+            >Download résumé</a
+          >
           <dl class="skills">
             <dt>Languages</dt>
             <dd>Python, SQL, R, JavaScript</dd>
@@ -328,8 +651,9 @@
               ><span class="dates">Jul 2026 – Present</span>
             </summary>
             <p>
-              I taught 100+ students to use S3, Glue, SageMaker, and Redshift. I analyzed the activation
-              funnel in Python and SQL and refocused outreach, raising workshop turnout by 40%.
+              I taught 100+ students to use S3, Glue, SageMaker, and Redshift. I analyzed the
+              activation funnel in Python and SQL and refocused outreach, raising workshop turnout
+              by 40%.
             </p>
           </details>
           <details>
@@ -338,8 +662,8 @@
               ><span class="dates">May 2026 – Present</span>
             </summary>
             <p>
-              During a ten-week project with Richard Statman, I applied lambda calculus reduction to a
-              Turing machine problem in combinatory logic.
+              During a ten-week project with Richard Statman, I applied lambda calculus reduction to
+              a Turing machine problem in combinatory logic.
             </p>
           </details>
           <details>
@@ -351,9 +675,9 @@
               ><span class="dates">Mar – May 2026</span>
             </summary>
             <p>
-              I evaluated 5,000+ adversarial prompts across 50+ benchmarks on Hugging Face. I documented
-              35+ recurring failure patterns and edge cases to show where automated safety checks missed
-              unsafe responses.
+              I evaluated 5,000+ adversarial prompts across 50+ benchmarks on Hugging Face. I
+              documented 35+ recurring failure patterns and edge cases to show where automated
+              safety checks missed unsafe responses.
             </p>
           </details>
           <details>
@@ -362,9 +686,9 @@
               ><span class="dates">Jan 2026 – Present</span>
             </summary>
             <p>
-              I trained scikit-learn models on engagement data from 1,000+ users and built a pipeline to
-              clean 3,000+ records. For openGym, I built a retrieval-augmented chatbot, including the
-              safety checks and chat interface.
+              I trained scikit-learn models on engagement data from 1,000+ users and built a
+              pipeline to clean 3,000+ records. For openGym, I built a retrieval-augmented chatbot,
+              including the safety checks and chat interface.
             </p>
           </details>
           <details>
@@ -390,26 +714,36 @@
           /><span>A good day for cake.</span>
         </div>
         <div>
-          <h2 id="profile">About me</h2>
+          <h2 id="profile">A little about me</h2>
           <p>
-            I’m a Statistics and Machine Learning student at Carnegie Mellon in Pittsburgh. My first
-            instinct when I see two different prices for the same thing is to check the fine print. That
-            habit came in handy at a trading competition.
+            I’m from Chino Hills, California, and I study in Pittsburgh. Give me two different
+            prices for the same thing and I’ll go looking for the fine print. That habit came in
+            handy at a trading competition.
           </p>
           <p>
-            I placed <strong>second out of 50 teams</strong> in the arbitrage case at CMU’s MSCF Rotman
-            Trading Competition. My rules-based strategy earned $200,000 in simulated profit before I
-            hedged the position.
+            I placed <strong>second out of 50 teams</strong> in the arbitrage case at CMU’s MSCF
+            Rotman Trading Competition. My rules-based strategy earned $200,000 in simulated profit
+            before I hedged the position.
           </p>
           <p>
-            Outside of class, I play water polo and cello, arrange flowers, and read about economics and
-            history.
+            Outside of class, I play water polo and cello, arrange flowers, and read about economics
+            and history.
           </p>
+          <div class="hobbies" aria-hidden="true">
+            <span class="sketch s15" aria-hidden="true"></span
+            ><span class="sketch s14" aria-hidden="true"></span
+            ><span class="sketch s13" aria-hidden="true"></span>
+          </div>
         </div>
       </section>
       <section class="chapter contact" id="contact" aria-labelledby="connect">
-        <h2 id="connect">Get in touch</h2>
-        <p>I’m looking for internships in data science, machine learning, and quantitative research.</p>
+        <a class="letter" href="mailto:iwjung@andrew.cmu.edu" aria-label="Send Isaac an email"
+          ><span class="sketch s11" aria-hidden="true"></span
+        ></a>
+        <h2 id="connect">Say hello</h2>
+        <p>
+          I’m looking for internships in data science, machine learning, and quantitative research.
+        </p>
         <div class="email">
           <a href="mailto:iwjung@andrew.cmu.edu">iwjung@andrew.cmu.edu</a>
           <button aria-label="Copy email address" title="Copy email address" hidden>
@@ -419,6 +753,28 @@
         </div>
       </section>
     </main>
+    <dialog id="flock" aria-labelledby="flock-name">
+      <button type="button" id="dismiss" aria-label="Close game" autofocus>×</button>
+      <div class="flock-title">
+        <span class="sketch s12" aria-hidden="true"></span>
+        <div>
+          <span class="hand">You found Peep!</span>
+          <h2 id="flock-name">Find the flock</h2>
+        </div>
+      </div>
+      <p id="rules"></p>
+      <div class="meadow">
+        <svg viewBox="0 0 360 212" role="img" aria-label="A lost chick among two flocks"></svg
+        ><span class="sketch s12" aria-hidden="true"></span>
+      </div>
+      <div class="tally"><span id="round"></span><span id="points"></span></div>
+      <p id="vote" role="status"></p>
+      <div id="guess">
+        <button class="button" data-team="0">Blue circles</button
+        ><button class="button" data-team="1">Red triangles</button>
+      </div>
+      <button class="button" id="next" hidden>Next round</button>
+    </dialog>
     <footer class="wrap">
       <span>© 2026 Isaac Jung</span>
       <a href="https://github.com/iwjung55">GitHub</a>
